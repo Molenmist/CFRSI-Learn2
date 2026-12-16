@@ -1,0 +1,95 @@
+# Full stack: PostgreSQL + web + judge. NOT RUN in the environment where this file was written; see README "Phase 8".
+#
+#   1. cp .env.example .env     and fill in every value marked required there
+#   2. npm run judge:build-runner     (builds the sandbox image the judge launches per job)
+#   3. docker compose up --build -d
+#   4. docker compose run --rm migrate         (applies migrations; first run also seeds with `--profile seed`)
+#
+# SECURITY: the judge mounts the Docker socket, which is root-equivalent on the host. Run this stack on a dedicated
+# machine if the platform is exposed to untrusted users. The judge is only on the internal network and has no
+# published port; the web service reaches it at http://judge:4000.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cfrsi_learn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-cfrsi_learn}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cfrsi_learn} -d ${POSTGRES_DB:-cfrsi_learn}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+
+  migrate:
+    build: .
+    profiles: ["tools"]
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cfrsi_learn}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cfrsi_learn}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-cfrsi_learn}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cfrsi_learn}?schema=public
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cfrsi_learn}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cfrsi_learn}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-cfrsi_learn}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cfrsi_learn}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      AUTH_URL: ${AUTH_URL:?set AUTH_URL in .env}
+      AUTH_TRUST_HOST: "true"
+      JUDGE_URL: http://judge:4000
+      JUDGE_TOKEN: ${JUDGE_TOKEN:?set JUDGE_TOKEN in .env}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
+      EMAIL_API_KEY: ${EMAIL_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "3000:3000"
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend, judge-net]
+
+  judge:
+    build: ./judge
+    image: cfrsi-learn-judge:1
+    restart: unless-stopped
+    environment:
+      JUDGE_TOKEN: ${JUDGE_TOKEN:?set JUDGE_TOKEN in .env}
+      JUDGE_HOST: 0.0.0.0
+      JUDGE_PORT: "4000"
+      RUNNER_IMAGE: cfrsi-learn-runner:1
+      JUDGE_MAX_CONCURRENT: ${JUDGE_MAX_CONCURRENT:-4}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID:-999}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [judge-net]
+
+volumes:
+  db-data:
+  uploads:
+
+networks:
+  backend: {}
+  # The judge never needs the internet. `internal: true` removes the route; the web service joins it to reach the judge.
+  judge-net:
+    internal: true
