@@ -1,3 +1,4 @@
+Get-Content src/lib/validation/auth.ts
 import { z } from "zod";
 
 export const emailSchema = z
@@ -19,13 +20,24 @@ export const registerSchema = z
     name: z.string().trim().min(1, "Name is required.").max(80),
     email: emailSchema,
     password: passwordSchema,
+<<<<<<< HEAD
   });
  
+=======
+  })
+  .strict();
+
+>>>>>>> origin/main
 export const loginSchema = z
   .object({
     email: emailSchema,
     password: z.string().min(1, "Password is required.").max(128),
+<<<<<<< HEAD
   });
+=======
+  })
+  .strict();
+>>>>>>> origin/main
 
 export const requestPasswordResetSchema = z.object({ email: emailSchema }).strict();
 
