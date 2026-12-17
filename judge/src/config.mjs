@@ -14,7 +14,7 @@ export function loadConfig(env = process.env) {
     return {
       token,
       host: env.JUDGE_HOST || '127.0.0.1',
-      port: int('JUDGE_PORT', 4000, 1, 65535),
+      port: int('JUDGE_PORT', 5000, 1, 65535),
       dockerBin: env.DOCKER_BIN || 'docker',
       runnerImage: env.RUNNER_IMAGE || 'cfrsi-learn-runner:1',
       // Concurrency: at most this many containers run at once. Extra jobs wait in a bounded queue.

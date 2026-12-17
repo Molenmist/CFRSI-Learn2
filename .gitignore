@@ -8,3 +8,5 @@ storage-data
 test-results
 playwright-report
 *.tsbuildinfo
+*.log
+nohup.out
