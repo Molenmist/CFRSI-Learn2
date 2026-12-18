@@ -33,7 +33,7 @@ jobs:
 
             echo "Starting deployment..."
             cd /home/cfrsi/CFRSI-Learn2
-            fuser -kill 8081/tcp
+            fuser -k 8081/tcp
             
             git fetch origin main
             git reset --hard origin/main
