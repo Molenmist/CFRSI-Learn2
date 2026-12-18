@@ -1,12 +1,30 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { loginSchema } from "@/lib/validation/auth";
 
-export function LoginForm() {
-  const router = useRouter();
+function getSafeRedirectUrl(callbackUrl?: string): string {
+  if (!callbackUrl) return "/dashboard";
+  // Allow relative paths like "/profile"
+  if (callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")) {
+    return callbackUrl;
+  }
+  // Allow full URLs matching the current origin (e.g. "http://localhost:3000/profile")
+  if (typeof window !== "undefined") {
+    try {
+      const url = new URL(callbackUrl);
+      if (url.origin === window.location.origin) {
+        return url.pathname + url.search + url.hash;
+      }
+    } catch {
+      return "/dashboard";
+    }
+  }
+  return "/dashboard";
+}
+
+export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -14,21 +32,29 @@ export function LoginForm() {
     e.preventDefault();
     setError(null);
     const form = new FormData(e.currentTarget);
-    const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
+    const parsed = loginSchema.safeParse({
+      email: form.get("email"),
+      password: form.get("password"),
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your details.");
       return;
     }
+
     setPending(true);
-    const result = await signIn("credentials", { ...parsed.data, redirect: false });
+    const result = await signIn("credentials", {
+      ...parsed.data,
+      redirect: false,
+    });
     setPending(false);
+
     if (result?.error) {
-      // Same message for wrong password, unknown email, and unverified email (prevents enumeration).
       setError("Email or password is incorrect, or your email is not verified yet.");
       return;
     }
-    router.push("/dashboard");
-    router.refresh();
+
+    // Redirect to callbackUrl (e.g. /profile) and ensure middleware gets the fresh cookie
+    window.location.assign(getSafeRedirectUrl(callbackUrl));
   }
 
   return (
