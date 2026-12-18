@@ -44,6 +44,6 @@ jobs:
             npm install
 
             echo "Building application..."
-            PORT=8081 npm run build
+            PORT=8081 npm run dev
 
             echo "Build completed successfully!"
