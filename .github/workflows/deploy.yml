@@ -32,7 +32,7 @@ jobs:
             set -e
 
             echo "Starting deployment..."
-            cd /home/CFRSI-Learn2
+            cd /home/cfrsi/CFRSI-Learn2
 
             echo "Pulling latest changes..."
             git pull --ff-only origin main
