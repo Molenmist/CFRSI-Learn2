@@ -38,14 +38,11 @@ jobs:
 
             echo "Pulling latest changes..."
             git pull --ff-only origin main
-            npm install next@latest 
-            npm install react@latest 
-            npm install react-dom@latest
 
             echo "Installing dependencies..."
             npm install
 
             echo "Building application..."
-            PORT=8081 npm run build
+            PORT=8081 npm run dev
 
             echo "Build completed successfully!"
