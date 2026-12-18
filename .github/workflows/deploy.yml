@@ -38,6 +38,9 @@ jobs:
 
             echo "Pulling latest changes..."
             git pull --ff-only origin main
+            npm install next@latest 
+            npm install react@latest 
+            npm install react-dom@latest
 
             echo "Installing dependencies..."
             npm install
