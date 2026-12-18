@@ -33,7 +33,6 @@ jobs:
 
             echo "Starting deployment..."
             cd /home/cfrsi/CFRSI-Learn2
-            fuser -k 8081/tcp
             
             git fetch origin main
             git reset --hard origin/main
@@ -45,6 +44,6 @@ jobs:
             npm install
 
             echo "Building application..."
-            PORT=8081 npm run dev
+            PORT=8081 npm run build
 
             echo "Build completed successfully!"
