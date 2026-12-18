@@ -1,4 +1,3 @@
-
 name: Auto Build and Deploy
 
 on:
@@ -10,8 +9,17 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: ${{ secrets.SERVER_HOST }}
+
       - name: Deploy to Ubuntu
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -19,11 +27,11 @@ jobs:
           username: cfrsi
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: 22
+          script_stop: true
           script: |
             set -e
 
             echo "Starting deployment..."
-
             cd /home/Learn/CFRSI-Learn2
 
             echo "Pulling latest changes..."
