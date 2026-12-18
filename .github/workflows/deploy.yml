@@ -21,17 +21,7 @@ jobs:
           port: 22
           script_stop: true
           script: |
-            echo "Starting deployment..."
-
             cd /home/Learn/CFRSI-Learn2
-
-            echo "Pulling latest code..."
             git pull --ff-only origin main
-
-            echo "Installing dependencies..."
             npm install
-
-            echo "Building application..."
-            npm run build
-
-            echo "Deployment build completed!"
+            npm run dev
