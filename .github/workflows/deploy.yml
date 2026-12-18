@@ -33,6 +33,8 @@ jobs:
 
             echo "Starting deployment..."
             cd /home/cfrsi/CFRSI-Learn2
+            git fetch origin main
+            git reset --hard origin/main
 
             echo "Pulling latest changes..."
             git pull --ff-only origin main
