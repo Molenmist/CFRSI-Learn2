@@ -1,3 +1,8 @@
+# Cloudflare credentials and certificates
+G/Download/G/
+*.pem
+*.key
+cert.pem
 node_modules
 .next
 .env
@@ -10,3 +15,6 @@ playwright-report
 *.tsbuildinfo
 *.log
 nohup.out
+G/Download/G/
+*.pem
+*.key
