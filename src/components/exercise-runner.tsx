@@ -67,16 +67,16 @@ export function ExerciseRunner(props: { slug: string; checkMode: "AUTO" | "SELF_
       <div className="flex flex-wrap gap-3">
         {checkMode === "AUTO" ? (
           <>
-            <button type="button" onClick={() => call("check")} disabled={pending} className="rounded-xl bg-[#176b54] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Check answer</button>
+            <button type="button" onClick={() => call("check")} disabled={pending} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Check answer</button>
             {tried && !(outcome?.kind === "CHECKED" && outcome.correct) && (
               <button type="button" onClick={() => call("reveal")} disabled={pending} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-60">Show solution</button>
             )}
           </>
         ) : (
           <>
-            <button type="button" onClick={() => call("reveal")} disabled={pending} className="rounded-xl bg-[#176b54] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Reveal reference solution</button>
+            <button type="button" onClick={() => call("reveal")} disabled={pending} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Reveal reference solution</button>
             {outcome?.kind === "REVEALED" && !done && (
-              <button type="button" onClick={() => call("complete")} disabled={pending} className="rounded-xl border border-emerald-300 px-4 py-2.5 text-sm font-semibold text-[#176b54] disabled:opacity-60">I understood it. Mark complete</button>
+              <button type="button" onClick={() => call("complete")} disabled={pending} className="rounded-xl border border-emerald-300 px-4 py-2.5 text-sm font-semibold text-brand disabled:opacity-60">I understood it. Mark complete</button>
             )}
           </>
         )}
@@ -84,7 +84,7 @@ export function ExerciseRunner(props: { slug: string; checkMode: "AUTO" | "SELF_
 
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {outcome?.kind === "CHECKED" && !outcome.correct && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Not quite. The highlighted fields need another look.</p>}
-      {outcome?.kind === "CHECKED" && outcome.correct && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-[#176b54]">Correct!</p>}
+      {outcome?.kind === "CHECKED" && outcome.correct && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-brand">Correct!</p>}
       {(outcome?.kind === "REVEALED" || (outcome?.kind === "CHECKED" && outcome.solution)) && (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <p className="font-semibold">Reference solution</p>
@@ -92,7 +92,7 @@ export function ExerciseRunner(props: { slug: string; checkMode: "AUTO" | "SELF_
           <p className="text-slate-700">{outcome.explanation}</p>
         </div>
       )}
-      {done && <p className="text-xs font-semibold text-[#176b54]">✓ You have completed this exercise.</p>}
+      {done && <p className="text-xs font-semibold text-brand">✓ You have completed this exercise.</p>}
     </div>
   );
 }

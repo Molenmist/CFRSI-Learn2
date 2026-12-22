@@ -56,7 +56,7 @@ export function defaultFiles(language: PlaygroundLanguage): PlaygroundFile[] {
     case "web":
       return [
         { name: "index.html", content: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Preview</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1 id="title">Hello, web!</h1>\n  <button id="btn">Click me</button>\n  <script src="script.js"></script>\n</body>\n</html>\n' },
-        { name: "style.css", content: "body { font-family: system-ui, sans-serif; margin: 2rem; }\nh1 { color: #176b54; }\n" },
+        { name: "style.css", content: "body { font-family: system-ui, sans-serif; margin: 2rem; }\nh1 { color: #1679bb; }\n" },
         { name: "script.js", content: "document.getElementById('btn').addEventListener('click', () => {\n  console.log('Button clicked');\n  document.getElementById('title').textContent = 'Clicked!';\n});\n" },
       ];
   }

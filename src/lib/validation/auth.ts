@@ -19,7 +19,8 @@ export const registerSchema = z
     name: z.string().trim().min(1, "Name is required.").max(80),
     email: emailSchema,
     password: passwordSchema,
-   });
+  })
+  .strict(); // unknown fields (e.g. "role") are rejected, never silently accepted
 
 export const loginSchema = z
   .object({

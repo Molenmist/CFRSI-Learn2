@@ -20,6 +20,6 @@ export async function sendEmail(message: OutgoingEmail): Promise<void> {
 }
 
 export function appUrl(path: string): string {
-  const base = process.env.AUTH_URL ?? "http://localhost:3000";
+  const base = process.env.AUTH_URL ?? "https://learn.cfrsi.in";
   return new URL(path, base).toString();
 }

@@ -17,7 +17,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
       <h1 className="text-2xl font-bold">{u.name ?? u.username}</h1><p className="text-sm text-slate-500">@{u.username} · Level {levelForXp(stats.totalXp).level} · {stats.totalXp} XP</p>
       {u.bio && <p className="text-sm text-slate-700">{u.bio}</p>}
       {Array.isArray(u.skills) && u.skills.length > 0 && <p className="text-xs text-slate-600">{(u.skills as string[]).join(" · ")}</p>}
-      <ul className="flex flex-wrap gap-2">{BADGES.filter((b) => owned.has(b.code)).map((b) => <li key={b.code} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#176b54]">🏅 {b.name}</li>)}</ul>
+      <ul className="flex flex-wrap gap-2">{BADGES.filter((b) => owned.has(b.code)).map((b) => <li key={b.code} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-brand">🏅 {b.name}</li>)}</ul>
     </div>
   );
 }

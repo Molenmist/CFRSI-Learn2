@@ -8,5 +8,8 @@ export default defineConfig({
   retries: 0,
   workers: 1, // journeys share one database
   use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000", trace: "retain-on-failure" },
-  webServer: process.env.E2E_BASE_URL ? undefined : { command: "npm run dev", url: "http://localhost:3000/api/health", reuseExistingServer: true, timeout: 120_000 },
+  // The journeys sign students up through Learn itself and open pages without the portal, so the test server runs with the
+  // two development-only switches. Production ignores both: sign-up stays closed and the admission gate stays on.
+  // When testing an already running server (E2E_BASE_URL) set ALLOW_LOCAL_REGISTRATION=1 and LEARN_REQUIRE_ADMISSION=0 on it.
+  webServer: process.env.E2E_BASE_URL ? undefined : { command: "npm run dev", url: "http://localhost:3000/api/health", reuseExistingServer: true, timeout: 120_000, env: { ALLOW_LOCAL_REGISTRATION: "1", LEARN_REQUIRE_ADMISSION: "0" } },
 });

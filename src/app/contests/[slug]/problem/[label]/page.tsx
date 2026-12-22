@@ -26,7 +26,7 @@ export default async function ContestProblemPage({ params }: { params: Promise<{
   if (!access.allowed && !inVirtual) {
     return (
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
-        <Link href={`/contests/${slug}`} className="text-xs font-bold text-[#176b54]">← Contest</Link>
+        <Link href={`/contests/${slug}`} className="text-xs font-bold text-brand">← Contest</Link>
         <h1 className="text-xl font-bold">Problem {label}</h1>
         <p role="status" className="text-sm text-slate-600">{access.phase === "UPCOMING" ? "This problem is revealed when the contest starts." : "Register for the contest to see this problem."}</p>
       </div>
@@ -40,7 +40,7 @@ export default async function ContestProblemPage({ params }: { params: Promise<{
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/contests/${slug}`} className="text-xs font-bold text-[#176b54]">← Contest</Link>
+        <Link href={`/contests/${slug}`} className="text-xs font-bold text-brand">← Contest</Link>
         {participation && <Countdown targetMs={participation.endAt.getTime()} serverNowMs={now.getTime()} label={inVirtual ? "Virtual run ends in" : "Contest ends in"} />}
       </div>
       <div className="grid gap-6 xl:grid-cols-2">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listContests } from "@/lib/contest/service";
 
 export const dynamic = "force-dynamic";
-const PHASE: Record<string, string> = { UPCOMING: "bg-sky-50 text-sky-800", RUNNING: "bg-emerald-50 text-[#176b54]", ENDED: "bg-slate-100 text-slate-600" };
+const PHASE: Record<string, string> = { UPCOMING: "bg-sky-50 text-sky-800", RUNNING: "bg-emerald-50 text-brand", ENDED: "bg-slate-100 text-slate-600" };
 const fmt = (d: Date) => d.toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" }) + " UTC";
 
 export default async function ContestsPage() {
@@ -20,7 +20,7 @@ export default async function ContestsPage() {
           {contests.map((c) => (
             <li key={c.slug} className="rounded-2xl border border-slate-200 bg-white p-5">
               <span className={`rounded-lg px-2 py-1 text-xs font-semibold ${PHASE[c.phase]}`}>{c.phase === "RUNNING" ? "Live now" : c.phase === "UPCOMING" ? "Upcoming" : "Finished"}</span>
-              <Link href={`/contests/${c.slug}`} className="mt-3 block text-lg font-bold hover:text-[#176b54]">{c.title}</Link>
+              <Link href={`/contests/${c.slug}`} className="mt-3 block text-lg font-bold hover:text-brand">{c.title}</Link>
               <p className="mt-2 text-sm text-slate-600">{c.description}</p>
               <p className="mt-3 text-xs text-slate-500">{fmt(c.startsAt)} → {fmt(c.endsAt)} · {c.problemCount} problems</p>
             </li>

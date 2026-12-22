@@ -1,11 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { env, login } from "./helpers";
 
-// These tests use accounts created by `npm run db:seed` (admin and sample student). They have not been run.
+// These tests use the sample student created by `npm run db:seed`. Staff journeys (approvals, /admin) live in the separate admin app. They have not been run.
 // Journeys that need the judge are skipped unless E2E_JUDGE=1.
 
 const student = () => ({ email: env("SEED_STUDENT_EMAIL"), password: env("SEED_STUDENT_PASSWORD") });
-const admin = () => ({ email: env("INITIAL_ADMIN_EMAIL"), password: env("INITIAL_ADMIN_PASSWORD") });
 
 test("1. register form accepts input, and a seeded user can log in", async ({ page }) => {
   await page.goto("/register");
@@ -15,32 +14,15 @@ test("1. register form accepts input, and a seeded user can log in", async ({ pa
   await expect(page).toHaveURL(/dashboard/);
 });
 
-test("2. apply to a course, get approved by an admin, complete a lesson", async ({ page }) => {
+test("2. a learner can apply to a course", async ({ page }) => {
   const s = student();
   await login(page, s.email, s.password);
   await page.goto("/learn");
   await page.getByRole("link", { name: /javascript/i }).first().click();
-  const courseUrl = page.url();
   const apply = page.getByRole("button", { name: /apply to enroll|apply again/i });
   if (await apply.isVisible()) await apply.click();
   await expect(page.getByText(/waiting for approval|you are enrolled/i).first()).toBeVisible();
-
-  // An admin approves the request.
-  await page.context().clearCookies();
-  const a = admin();
-  await login(page, a.email, a.password);
-  await page.goto("/instructor/approvals");
-  const row = page.getByRole("row", { name: new RegExp(s.email, "i") });
-  if (await row.count()) await row.first().getByRole("button", { name: /^approve$/i }).click();
-
-  // The student can now learn and track progress.
-  await page.context().clearCookies();
-  await login(page, s.email, s.password);
-  await page.goto(courseUrl);
-  await expect(page.getByText(/you are enrolled/i).first()).toBeVisible();
-  await page.getByRole("link", { name: /start|continue/i }).first().click();
-  await page.getByRole("button", { name: /mark.*complete/i }).click();
-  await expect(page.getByText(/completed/i).first()).toBeVisible();
+  // Approving the request is staff work and happens in the admin app (/instructor/approvals there).
 });
 
 test("3. take a quiz", async ({ page }) => {
@@ -99,14 +81,11 @@ test("8. certificate verification page rejects an unknown ID", async ({ page }) 
   test.fixme(true, "Full issue-and-verify journey needs a completed course; not implemented in this spec.");
 });
 
-test("9. non-admins are denied /admin and admins can open it", async ({ page }) => {
+test("9. the learner app has no admin or instructor area", async ({ page }) => {
   const s = student();
   await login(page, s.email, s.password);
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/dashboard/);
-  await page.context().clearCookies();
-  const a = admin();
-  await login(page, a.email, a.password);
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/\/admin/);
+  for (const path of ["/admin", "/instructor", "/api/admin/users"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+  }
 });

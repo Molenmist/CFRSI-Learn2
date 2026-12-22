@@ -84,7 +84,7 @@ export function ProblemWorkspace(props: {
               {busy === "run" ? "Running..." : "Run sample tests"}
             </button>
           )}
-          <button type="button" onClick={() => send("submit")} disabled={busy !== null} className="rounded-xl bg-[#176b54] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={() => send("submit")} disabled={busy !== null} className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
             {busy === "submit" ? "Judging..." : "Submit"}
           </button>
         </div>
@@ -109,7 +109,7 @@ export function ProblemWorkspace(props: {
       {outcome && (
         <section aria-label="Result" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-center gap-4">
-            <p className={`text-lg font-bold ${outcome.status === "ACCEPTED" ? "text-[#176b54]" : "text-red-700"}`}>{LABELS[outcome.status] ?? outcome.status}</p>
+            <p className={`text-lg font-bold ${outcome.status === "ACCEPTED" ? "text-brand" : "text-red-700"}`}>{LABELS[outcome.status] ?? outcome.status}</p>
             <p className="text-sm text-slate-600">{outcome.passedTests}/{outcome.totalTests} tests passed · {outcome.runtimeMs} ms · {Math.round(outcome.memoryKb / 1024)} MB</p>
           </div>
           {outcome.compileMessage && <pre className="overflow-x-auto rounded-lg bg-red-50 p-3 text-xs text-red-800">{outcome.compileMessage}</pre>}
@@ -118,7 +118,7 @@ export function ProblemWorkspace(props: {
               <li key={t.index} className="rounded-lg border border-slate-200 p-3 text-sm">
                 <div className="flex flex-wrap justify-between gap-2">
                   <span className="font-semibold">{t.isPublic ? `Sample test ${t.index}` : `Hidden test ${t.index}`}</span>
-                  <span className={t.status === "ACCEPTED" ? "text-[#176b54]" : t.status === "NOT_RUN" ? "text-slate-400" : "text-red-700"}>{LABELS[t.status] ?? t.status}</span>
+                  <span className={t.status === "ACCEPTED" ? "text-brand" : t.status === "NOT_RUN" ? "text-slate-400" : "text-red-700"}>{LABELS[t.status] ?? t.status}</span>
                   <span className="text-xs text-slate-500">{t.status === "NOT_RUN" ? "" : `${t.runtimeMs} ms · ${Math.round(t.memoryKb / 1024)} MB`}</span>
                 </div>
                 {t.detail && t.status !== "ACCEPTED" && t.status !== "NOT_RUN" && (

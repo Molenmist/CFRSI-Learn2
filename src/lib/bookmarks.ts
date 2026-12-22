@@ -1,10 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { ServiceError } from "@/lib/service-error";
+import { getCatalogLesson } from "@/content/catalog";
 
-export type BookmarkType = "LESSON" | "DOC";
+/** BUILTIN = an interactive lesson from src/content (not a row in the Lesson table); itemId is its slug. */
+export type BookmarkType = "LESSON" | "DOC" | "BUILTIN";
 
 async function assertTarget(itemType: BookmarkType, itemId: string) {
-  if (itemType === "LESSON") {
+  if (itemType === "BUILTIN") {
+    if (!getCatalogLesson(itemId)) throw new ServiceError(404, "NOT_FOUND", "Lesson not found.");
+  } else if (itemType === "LESSON") {
     const lesson = await prisma.lesson.findFirst({ where: { id: itemId, module: { course: { published: true } } }, select: { id: true } });
     if (!lesson) throw new ServiceError(404, "NOT_FOUND", "Lesson not found.");
   } else {
@@ -61,7 +65,10 @@ export async function listBookmarks(userId: string): Promise<BookmarkView[]> {
   const docMap = new Map(docs.map((d) => [d.id, d]));
   const out: BookmarkView[] = [];
   for (const r of rows) {
-    if (r.itemType === "LESSON") {
+    if (r.itemType === "BUILTIN") {
+      const b = getCatalogLesson(r.itemId);
+      if (b) out.push({ itemType: "BUILTIN", itemId: r.itemId, title: b.title, subtitle: `Interactive lesson · ${b.group}`, href: b.href, createdAt: r.createdAt });
+    } else if (r.itemType === "LESSON") {
       const l = lessonMap.get(r.itemId);
       if (l) out.push({ itemType: "LESSON", itemId: r.itemId, title: l.title, subtitle: l.module.course.title, href: `/learn/${l.module.course.slug}/${l.slug}`, createdAt: r.createdAt });
     } else if (r.itemType === "DOC") {

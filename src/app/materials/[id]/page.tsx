@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function MaterialPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const viewer = await getSessionUser();
-  if (!viewer) return <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm">Please <Link href="/login" className="font-semibold text-[#176b54]">log in</Link> to read course materials.</p>;
+  if (!viewer) return <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm">Please <Link href="/login" className="font-semibold text-brand">log in</Link> to read course materials.</p>;
   let doc;
   try {
     doc = await getDocumentFor(viewer, id);
@@ -21,14 +21,14 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
   }
   return (
     <article className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 md:p-9">
-      <Link href="/materials" className="text-xs font-bold text-[#176b54]">← All materials</Link>
+      <Link href="/materials" className="text-xs font-bold text-brand">← All materials</Link>
       <header>
-        <p className="text-xs font-bold tracking-widest text-[#176b54]">{KIND_LABEL[doc.kind].toUpperCase()} · {doc.course.title.toUpperCase()}</p>
+        <p className="text-xs font-bold tracking-widest text-brand">{KIND_LABEL[doc.kind].toUpperCase()} · {doc.course.title.toUpperCase()}</p>
         <h1 className="mt-2 text-2xl font-bold">{doc.title}</h1>
         {doc.status !== "APPROVED" && <p role="status" className="mt-2 text-sm font-semibold text-amber-700">Not published yet. Only you and the admins can see this.</p>}
       </header>
       {doc.bodyText && <div className="prose prose-slate max-w-none"><ReactMarkdown>{doc.bodyText}</ReactMarkdown></div>}
-      {doc.fileName && <p><a href={`/api/documents/${doc.id}/file`} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-[#176b54]">Download {doc.fileName}</a></p>}
+      {doc.fileName && <p><a href={`/api/documents/${doc.id}/file`} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-brand">Download {doc.fileName}</a></p>}
     </article>
   );
 }

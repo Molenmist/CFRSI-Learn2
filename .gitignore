@@ -1,12 +1,11 @@
-# Cloudflare credentials and certificates
-G/Download/G/
-*.pem
-*.key
-cert.pem
 node_modules
 .next
 .env
 .env.local
+.env.*.local
+dist/
+build/
+coverage/
 .DS_Store
 .uploads
 storage-data
@@ -15,6 +14,3 @@ playwright-report
 *.tsbuildinfo
 *.log
 nohup.out
-G/Download/G/
-*.pem
-*.key

@@ -1,6 +1,68 @@
 # CFRSI Learn
 
-**CFRSI** stands for **Center for Future Ready Skilling and Innovation**, an initiative of Dr. Reddy’s Foundation. CFRSI Learn is a free coding education platform: courses, reference docs, quizzes and exercises, a sandboxed code judge, a problem library with a DSA roadmap, assessments and contests, community and projects, an optional AI assistant, certificates, notifications, gamification and admin tools. It has no payments, subscriptions, premium tiers or advertisements.
+**CFRSI** stands for **Centre for Future Ready Skilling and Innovation**, an initiative of Dr. Reddy’s Foundation. CFRSI Learn is a free coding education platform: courses, reference docs, quizzes and exercises, a sandboxed code judge, a problem library with a DSA roadmap, assessments and contests, community and projects, an optional AI assistant, certificates, notifications, gamification and admin tools. It has no payments, subscriptions, premium tiers or advertisements.
+
+## This is the learner app (users only)
+
+CFRSI is split into two separate Next.js apps that share one PostgreSQL database:
+
+| App | Who uses it | Default port | Folder |
+|---|---|---|---|
+| **CFRSI Learn** (this app) | Learners: courses, DSA and System Design labs, Big-O lab, practice, playground, progress | 3000 | `CFRSI-Learn` |
+| **CFRSI Admin** | Staff only: users, content, moderation, enrollments, documents, certificates, audit, settings | 3001 | `CFRSI-Admin` |
+
+**This app has no admin or instructor screens or APIs.** Staff accounts sign in to the admin app instead.
+
+### User accounts (default mode)
+
+Anyone can create an account at `/register`, verify the email, and sign in at `/login`. Progress is stored per account.
+Visitors who are not signed in are sent to `/login` and brought back to the page they asked for.
+
+* In development, when no email provider is set (`EMAIL_API_KEY`), new accounts are verified automatically. In production the emailed link is always required.
+* `ALLOW_LOCAL_REGISTRATION=0` closes self-service sign-up.
+* The database schema is owned by this app: run `npx prisma db push` and `npm run db:seed` here (the seed creates the first admin account that the admin app signs in with).
+
+### Portal mode (optional)
+
+Set `LEARN_REQUIRE_ADMISSION=1` to switch on the admission gate described below: learners can then only enter through the CFRSI portal, `/register` is closed, and visitors without a session are sent to the portal. Leave it unset for ordinary user accounts.
+
+## Portal mode: CFRSI Learn for admitted students
+
+CFRSI Learn is the second half of a two-part system. The **CFRSI portal** (the public homepage, program registration, admin panel and student login, in the separate `cfrsi_portal` project) is the authority on who is admitted. This app only opens for students the portal currently lists as **Admitted**, and for CFRSI staff.
+
+```
+cfrsi.in (portal)                                     learn.cfrsi.in (this app)
+ student registers  ->  admin sets status "Admitted"
+ student signs in   ->  dashboard shows "Open CFRSI Learn"  --signed one-time token-->  POST /sso
+                                                                                          verify, create/refresh the student,
+                                                                                          approve enrolment, start a session
+ admin withdraws admission  <---- signed check every PORTAL_RECHECK_SECONDS ---- /gate re-confirms before access continues
+```
+
+**What is enforced, and where**
+
+| Layer | Rule |
+|---|---|
+| `src/middleware.ts` | Every page except the public list (`src/lib/portal/paths.ts`) needs a session; visitors without one are sent to the portal login. A signed-in user also needs a gate cookie that is at most 2 minutes old, otherwise the request goes through `/gate`. |
+| `/gate` | The authoritative check. Staff pass. A student passes only if the portal confirms they are admitted (re-asked when the last answer is older than `PORTAL_RECHECK_SECONDS`). If the portal is unreachable the last answer is trusted for `PORTAL_GRACE_SECONDS`, then access stops. |
+| `getSessionUser()` | Every API and server page that identifies the user re-checks the stored admission state in the database. |
+| `/sso` | Accepts only a token signed with `PORTAL_SSO_SECRET`: HMAC-SHA256, 60-second lifetime, single use (`SsoReplay`), correct issuer and audience. |
+| `/register`, `/api/auth/register` | Closed. Students apply on the portal. |
+| `/login` | Staff sign-in (instructors, administrators) with email and password. Students have no password here. |
+
+**Account safety.** The portal does not verify that a registrant owns the email they typed. So portal sign-in can only ever create or refresh a **student** account linked to that portal registration. If the email already belongs to any other Learn account (staff, or a student account not linked to the portal), sign-in is refused with "contact CFRSI" instead of linking. An admin must resolve such conflicts by hand.
+
+**Set-up**
+
+1. Choose the domains: the portal on `https://cfrsi.in`, this app on `https://learn.cfrsi.in` (change `PORTAL_URL`, `AUTH_URL` and the portal's `LEARN_URL` if yours differ).
+2. Generate one secret and put the **same value** in both apps: `openssl rand -base64 48` -> `PORTAL_SSO_SECRET`. Set `AUTH_SECRET` here as well (it also signs the short-lived gate cookie).
+3. Apply the new tables (`PortalLink`, `SsoReplay`): `npx prisma db push` (this project has no `prisma/migrations` folder). They only add tables; nothing existing is changed.
+4. Run `npm run db:seed` as before for staff accounts. Students need no seeding: they appear on first sign-in from the portal.
+5. In the portal admin, open a student and set the status to **Admitted**. The student's dashboard then shows **Open CFRSI Learn**.
+
+A student's Learn course is created from the portal program on first sign-in (`AI` becomes "Artificial Intelligence (AI)", `ML` becomes "Machine Learning (ML)") and left to instructors to fill with modules; it is never overwritten afterwards.
+
+**What has and has not been verified.** Tested (`npm test`, `tests/portal/`, 62 tests): token verification against tokens minted by the real portal code, every tamper/expiry/replay case, the access rules, the gate cookie, the middleware decisions, and the provisioning and withdrawal logic against an in-memory store (including the email-collision and staff-account cases, which were checked by deliberately breaking each rule and watching the tests fail). **Not run here:** the Prisma adapter (`src/lib/portal/prisma-store.ts`) and the new schema, because Prisma's engine could not be downloaded in the sandbox; and the full browser flow (portal -> `/sso` -> session -> `/gate`), which needs Postgres and both apps running. Do one manual end-to-end pass before go-live: admit a test student, click **Open CFRSI Learn**, browse, then set the status back and confirm access ends within `PORTAL_RECHECK_SECONDS`.
 
 ## Read this first: what is verified
 
@@ -91,7 +153,7 @@ Check the wiring on a machine with Docker (this has never been run for real):
 npm run judge:build-runner
 JUDGE_TOKEN="<secret>" npm run judge:start            # or: docker compose up -d judge
 JUDGE_URL=http://127.0.0.1:4000 JUDGE_TOKEN="<secret>" npm run judge:smoke
-curl http://localhost:3000/api/health/judge           # from the web app: ok / not_configured / unreachable / docker_unavailable
+curl https://cfrsi.in/api/health/judge           # from the web app: ok / not_configured / unreachable / docker_unavailable
 ```
 
 `judge:smoke` runs sample programs in each language, then checks that a compile error is reported, an infinite loop is killed and network access is blocked. It exits non-zero on any failure. I only exercised the script against a stub server, to confirm it passes and fails correctly; it has not run against a real judge.
@@ -119,7 +181,7 @@ npm run judge:build-runner && npm run judge:test:integration   # needs Docker; a
 
 ### Manual setup steps
 
-1. Create PostgreSQL, set `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL` in `.env` (see `.env.example`).
+1. Create PostgreSQL, set `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL` in `.env` (see `.env.example`; in production `AUTH_URL=https://cfrsi.in`).
 2. Choose `JUDGE_TOKEN` (16+ characters) for the web app and the judge.
 3. Optional: `EMAIL_API_KEY` and `EMAIL_FROM` (Resend) for real email; `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` for the AI assistant. Without them email is printed to the server log (development) and the AI page shows "not configured".
 
@@ -138,7 +200,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Production runs at https://cfrsi.in. While developing, open the address `npm run dev` prints, and set `AUTH_URL` in `.env` to that address so emailed links and certificates point at it (the default is `https://cfrsi.in`).
 
 ## Database setup
 

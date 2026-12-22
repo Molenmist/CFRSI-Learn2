@@ -33,7 +33,7 @@ export function BookmarkButton({ itemType, itemId, initial }: { itemType: "LESSO
   return (
     <span className="inline-flex flex-col gap-1">
       <button type="button" onClick={toggle} disabled={pending} aria-pressed={on}
-        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${on ? "border-emerald-200 bg-emerald-50 text-[#176b54]" : "border-slate-300 text-slate-600"}`}>
+        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${on ? "border-emerald-200 bg-emerald-50 text-brand" : "border-slate-300 text-slate-600"}`}>
         {on ? "★ Bookmarked" : "☆ Bookmark"}
       </button>
       {error && <span role="alert" className="text-xs text-red-700">{error}</span>}

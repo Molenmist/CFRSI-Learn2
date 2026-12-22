@@ -43,7 +43,7 @@ export function RegisterForm() {
       <div role="status" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm">
         <p>{message}</p>
         <p className="text-slate-500">In development, the verification link is printed in the server console.</p>
-        <Link href="/login" className="inline-block font-semibold text-[#176b54]">Go to login</Link>
+        <Link href="/login" className="inline-block font-semibold text-brand">Go to login</Link>
       </div>
     );
   }
@@ -63,10 +63,10 @@ export function RegisterForm() {
       {field("email", "Email", "email", "email")}
       {field("password", "Password (min. 10 characters, with a letter and a number)", "password", "new-password")}
       {serverError && <p role="alert" className="text-sm text-red-700">{serverError}</p>}
-      <button type="submit" disabled={pending} className="w-full rounded-xl bg-[#176b54] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+      <button type="submit" disabled={pending} className="w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
         {pending ? "Creating account..." : "Create account"}
       </button>
-      <p className="text-center text-sm text-slate-500">Already registered? <Link href="/login" className="font-semibold text-[#176b54]">Log in</Link></p>
+      <p className="text-center text-sm text-slate-500">Already registered? <Link href="/login" className="font-semibold text-brand">Log in</Link></p>
     </form>
   );
 }

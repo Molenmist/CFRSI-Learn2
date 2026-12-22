@@ -26,7 +26,7 @@ export function ContestAction({ slug, action, label }: { slug: string; action: "
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={run} disabled={pending} className="rounded-xl bg-[#176b54] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
+      <button type="button" onClick={run} disabled={pending} className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
         {pending ? "Please wait..." : label}
       </button>
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}

@@ -30,13 +30,13 @@ export default async function ReferenceEntryPage({ params }: { params: Promise<{
 
   return (
     <article className="space-y-6">
-      <Link href={`/reference?technology=${technology}`} className="text-xs font-bold text-[#176b54]">← {TECHNOLOGY_LABELS[technology]} reference</Link>
+      <Link href={`/reference?technology=${technology}`} className="text-xs font-bold text-brand">← {TECHNOLOGY_LABELS[technology]} reference</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-widest text-[#176b54]">{TECHNOLOGY_LABELS[technology].toUpperCase()}</p>
+          <p className="text-xs font-bold tracking-widest text-brand">{TECHNOLOGY_LABELS[technology].toUpperCase()}</p>
           <h1 className="mt-1 text-2xl font-bold">{entry.title}</h1>
         </div>
-        {user ? <BookmarkButton itemType="DOC" itemId={entry.id} initial={bookmarked} /> : <Link href="/login" className="text-xs font-semibold text-[#176b54]">Log in to bookmark</Link>}
+        {user ? <BookmarkButton itemType="DOC" itemId={entry.id} initial={bookmarked} /> : <Link href="/login" className="text-xs font-semibold text-brand">Log in to bookmark</Link>}
       </header>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">

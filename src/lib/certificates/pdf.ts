@@ -35,10 +35,10 @@ export function buildCertificatePdf(c: CertificatePdfInput): Uint8Array {
     const x = Math.max(30, (W - textWidth(clean, size)) / 2);
     lines.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${gray} g ${x.toFixed(1)} ${y} Td (${esc(clean)}) Tj ET`);
   };
-  lines.push("0.09 0.42 0.33 RG 4 w 30 30 782 535 re S", "0.09 0.42 0.33 RG 1 w 40 40 762 515 re S");
+  lines.push("0.086 0.475 0.733 RG 4 w 30 30 782 535 re S", "0.153 0.545 0.263 RG 1 w 40 40 762 515 re S");
   text("CFRSI Learn", 18, 515, true, 0.09);
   // Plain ASCII apostrophe: the PDF writer only encodes Latin-1.
-  text("Center for Future Ready Skilling and Innovation | Dr. Reddy's Foundation", 11, 493, false, 0.3);
+  text("Centre for Future Ready Skilling and Innovation | Dr. Reddy's Foundation", 11, 493, false, 0.3);
   text(c.kind === "COURSE" ? "Certificate of Course Completion" : "Certificate of Skill Achievement", 30, 450, true);
   text("This certifies that", 14, 400, false, 0.3);
   text(c.recipientName, 34, 350, true);

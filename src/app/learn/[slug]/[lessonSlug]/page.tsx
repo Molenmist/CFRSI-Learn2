@@ -35,13 +35,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
       <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4">
-        <Link href={`/learn/${course.slug}`} className="text-xs font-bold text-[#176b54]">← {course.title}</Link>
+        <Link href={`/learn/${course.slug}`} className="text-xs font-bold text-brand">← {course.title}</Link>
         <ol className="mt-3 space-y-1">
           {lessons.map((l) => (
             <li key={l.id}>
               <Link href={`/learn/${course.slug}/${l.slug}`}
                 aria-current={l.id === lesson.id ? "page" : undefined}
-                className={`block rounded-lg px-2 py-2 text-xs ${l.id === lesson.id ? "bg-emerald-50 font-semibold text-[#176b54]" : "text-slate-600 hover:bg-slate-50"}`}>
+                className={`block rounded-lg px-2 py-2 text-xs ${l.id === lesson.id ? "bg-emerald-50 font-semibold text-brand" : "text-slate-600 hover:bg-slate-50"}`}>
                 {l.position}. {l.title}
               </Link>
             </li>
@@ -52,7 +52,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 md:p-9">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold tracking-widest text-[#176b54]">{lesson.moduleTitle.toUpperCase()}</p>
+            <p className="text-xs font-bold tracking-widest text-brand">{lesson.moduleTitle.toUpperCase()}</p>
             <h1 className="mt-2 text-2xl font-bold">{lesson.title}</h1>
           </div>
           {user && <BookmarkButton itemType="LESSON" itemId={lesson.id} initial={bookmarked} />}
@@ -66,7 +66,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             {enrollment?.status === "PENDING"
               ? "Your request to join this course is waiting for approval. The lesson opens as soon as a teacher or admin approves it."
               : "Lessons open once your enrollment in this course is approved."}{" "}
-            <Link href={`/learn/${course.slug}`} className="font-semibold text-[#176b54]">{user ? "Go to the course page" : "Log in and apply"}</Link>
+            <Link href={`/learn/${course.slug}`} className="font-semibold text-brand">{user ? "Go to the course page" : "Log in and apply"}</Link>
           </div>
         )}
 
@@ -75,18 +75,18 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             <CompleteToggle lessonId={lesson.id} completed={completed} />
           ) : user ? (
             <p className="text-sm text-slate-600">
-              <Link href={`/learn/${course.slug}`} className="font-semibold text-[#176b54]">Apply to this course</Link> to track your progress once approved.
+              <Link href={`/learn/${course.slug}`} className="font-semibold text-brand">Apply to this course</Link> to track your progress once approved.
             </p>
           ) : (
             <p className="text-sm text-slate-600">
-              <Link href="/login" className="font-semibold text-[#176b54]">Log in</Link> to track your progress.
+              <Link href="/login" className="font-semibold text-brand">Log in</Link> to track your progress.
             </p>
           )}
         </div>
 
         <nav aria-label="Lesson navigation" className="flex items-center justify-between gap-3 border-t border-slate-200 pt-5 text-sm">
-          {prev ? <Link href={`/learn/${course.slug}/${prev.slug}`} className="font-semibold text-[#176b54]">← {prev.title}</Link> : <span />}
-          {next ? <Link href={`/learn/${course.slug}/${next.slug}`} className="font-semibold text-[#176b54]">{next.title} →</Link> : <span />}
+          {prev ? <Link href={`/learn/${course.slug}/${prev.slug}`} className="font-semibold text-brand">← {prev.title}</Link> : <span />}
+          {next ? <Link href={`/learn/${course.slug}/${next.slug}`} className="font-semibold text-brand">{next.title} →</Link> : <span />}
         </nav>
       </article>
     </div>

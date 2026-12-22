@@ -9,7 +9,7 @@ const CATEGORIES: [string, string][] = [
   ["FOUNDATIONS", "Foundations"], ["ARRAYS", "Arrays"], ["STRINGS", "Strings"], ["SEARCHING_SORTING", "Searching & sorting"], ["LINKED_LISTS", "Linked lists"],
   ["STACKS_QUEUES", "Stacks & queues"], ["HASHING", "Hashing"], ["TREES", "Trees"], ["HEAPS", "Heaps"], ["GRAPHS", "Graphs"], ["DYNAMIC_PROGRAMMING", "Dynamic programming"], ["ADVANCED", "Advanced"],
 ];
-const DIFF_STYLE: Record<string, string> = { EASY: "bg-emerald-50 text-[#176b54]", MEDIUM: "bg-amber-50 text-amber-800", HARD: "bg-red-50 text-red-700" };
+const DIFF_STYLE: Record<string, string> = { EASY: "bg-emerald-50 text-brand", MEDIUM: "bg-amber-50 text-amber-800", HARD: "bg-red-50 text-red-700" };
 
 function href(p: Record<string, string | number | undefined>) {
   const q = new URLSearchParams();
@@ -32,7 +32,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
           <h1 className="text-2xl font-bold">Coding practice</h1>
           <p className="mt-1 text-sm text-slate-500">Original problems with public samples and hidden tests. Supported languages: Python and JavaScript.</p>
         </div>
-        {user && <Link href="/practice/submissions" className="text-sm font-semibold text-[#176b54]">My submissions →</Link>}
+        {user && <Link href="/practice/submissions" className="text-sm font-semibold text-brand">My submissions →</Link>}
       </header>
 
       <form action="/practice" method="get" role="search" className="flex flex-wrap gap-3">
@@ -43,7 +43,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
         <select name="category" defaultValue={filters.category ?? ""} aria-label="Category" className="rounded-xl border border-slate-300 p-3 text-sm">
           <option value="">All categories</option>{CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <button className="rounded-xl bg-[#176b54] px-5 py-3 text-sm font-semibold text-white">Filter</button>
+        <button className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white">Filter</button>
       </form>
 
       {result.items.length === 0 ? (
@@ -54,7 +54,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
             {result.items.map((p) => (
               <li key={p.slug} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
-                  <Link href={`/practice/${p.slug}`} className="font-semibold hover:text-[#176b54]">{p.solved ? "✓ " : ""}{p.title}</Link>
+                  <Link href={`/practice/${p.slug}`} className="font-semibold hover:text-brand">{p.solved ? "✓ " : ""}{p.title}</Link>
                   <p className="mt-1 text-xs text-slate-500">{CATEGORIES.find(([v]) => v === p.category)?.[1] ?? p.category} · {p.tags.slice(0, 3).join(", ")}</p>
                 </div>
                 <span className={`rounded-lg px-2 py-1 text-xs font-semibold ${DIFF_STYLE[p.difficulty]}`}>{p.difficulty.charAt(0) + p.difficulty.slice(1).toLowerCase()}</span>
@@ -62,7 +62,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
             ))}
           </ul>
           {result.totalPages > 1 && (
-            <nav aria-label="Pagination" className="flex items-center justify-between text-sm font-semibold text-[#176b54]">
+            <nav aria-label="Pagination" className="flex items-center justify-between text-sm font-semibold text-brand">
               {result.page > 1 ? <Link href={href({ ...filters, page: result.page - 1 })}>← Previous</Link> : <span />}
               <span className="text-xs font-normal text-slate-500">Page {result.page} of {result.totalPages} · {result.total} problems</span>
               {result.page < result.totalPages ? <Link href={href({ ...filters, page: result.page + 1 })}>Next →</Link> : <span />}

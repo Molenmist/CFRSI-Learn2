@@ -1,10 +1,10 @@
-
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import { loginSchema } from "@/lib/validation/auth";
+import { verifyAssertion } from "@/lib/portal/assertion";
 import { authConfig } from "@/auth.config";
 
 // Used to keep password verification timing similar when an account
@@ -17,90 +17,45 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
 
   providers: [
+    // Staff sign-in (instructors, administrators, moderators): email and password.
+    // Students do not use this: they sign in through the CFRSI portal (see the "portal" provider below).
     Credentials({
+      id: "credentials",
       credentials: {
-        email: {
-          label: "Email",
-          type: "email",
-        },
-        password: {
-          label: "Password",
-          type: "password",
-        },
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
       },
 
       async authorize(raw) {
-        console.log(
-          "[LOGIN DEBUG] Received fields:",
-          Object.keys(raw ?? {})
-        );
-
-        // Validate submitted credentials.
         const parsed = loginSchema.safeParse(raw);
+        if (!parsed.success) return null;
 
-        if (!parsed.success) {
-          console.log(
-            "[LOGIN DEBUG] Validation failed:",
-            parsed.error.issues
-          );
-          return null;
-        }
+        const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
 
-        console.log("[LOGIN DEBUG] Validation passed");
-
-        // Find account.
-        const user = await prisma.user.findUnique({
-          where: {
-            email: parsed.data.email,
-          },
-        });
-
-        console.log("[LOGIN DEBUG] Account found:", !!user);
-        console.log(
-          "[LOGIN DEBUG] Password hash exists:",
-          !!user?.passwordHash
-        );
-
-        // Verify password.
+        // Always run a password verification so timing does not reveal whether the account exists.
         const valid = user?.passwordHash
-          ? await verifyPassword(
-              parsed.data.password,
-              user.passwordHash
-            )
-          : await verifyPassword(
-              parsed.data.password,
-              DUMMY_HASH
-            );
+          ? await verifyPassword(parsed.data.password, user.passwordHash)
+          : await verifyPassword(parsed.data.password, DUMMY_HASH);
 
-        console.log("[LOGIN DEBUG] Password matches:", valid);
-        console.log(
-          "[LOGIN DEBUG] Email verified:",
-          !!user?.emailVerifiedAt
-        );
+        // Same silent refusal for every failure: unknown account, wrong password, unverified email.
+        if (!user || !valid || !user.passwordHash || !user.emailVerifiedAt) return null;
 
-        // Reject invalid credentials.
-        if (!user || !valid || !user.passwordHash) {
-          console.log("[LOGIN DEBUG] Authentication rejected");
-          return null;
-        }
+        return { id: user.id, email: user.email, name: user.name, role: user.role };
+      },
+    }),
 
-        // Require email verification.
-        if (!user.emailVerifiedAt) {
-          console.log("[LOGIN DEBUG] Email is not verified");
-          return null;
-        }
+    // Portal sign-in. The /sso route has ALREADY verified the portal's signed token and provisioned the account;
+    // it passes a 30-second assertion signed with AUTH_SECRET. This provider will not sign in anyone without one.
+    Credentials({
+      id: "portal",
+      credentials: { assertion: { label: "Assertion", type: "text" } },
 
-        console.log(
-          "[LOGIN DEBUG] All authentication checks passed"
-        );
-
-        // Return authenticated user.
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        };
+      async authorize(raw) {
+        const userId = verifyAssertion(raw?.assertion, process.env.AUTH_SECRET);
+        if (!userId) return null;
+        const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true, name: true, role: true, suspendedAt: true } });
+        if (!user || user.suspendedAt) return null;
+        return { id: user.id, email: user.email, name: user.name, role: user.role };
       },
     }),
   ],

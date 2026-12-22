@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, BookOpen, Code2, BrainCircuit, ChevronRight, GraduationCap, Users, ShieldCheck, Library, Sparkles, ClipboardCheck } from "lucide-react";
 import { SectionHeading } from "@/components/ui";
 import { prisma } from "@/lib/prisma";
@@ -21,16 +22,19 @@ export default async function Home() {
   ];
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-[#102d27] p-7 text-white md:p-10">
-        <div className="relative max-w-2xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-emerald-100"><Sparkles size={13} /> CENTER FOR FUTURE READY SKILLING AND INNOVATION · DR. REDDY’S FOUNDATION</div>
-          <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl">Build skills that <span className="text-emerald-300">build the future.</span></h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-50/70 md:text-base">CFRSI Learn is free for every learner. Apply to a course, get approved by your teacher, follow the syllabus, practice real problems and earn a certificate.</p>
+      <section className="relative overflow-hidden rounded-3xl bg-navy p-7 text-white md:p-10">
+        <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="max-w-2xl">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-brand-100"><Sparkles size={13} /> CENTRE FOR FUTURE READY SKILLING AND INNOVATION · DR. REDDY’S FOUNDATION</div>
+          <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl">Build skills that <span className="text-cfrsi-peach">build the future.</span></h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/75 md:text-base">CFRSI Learn is free for every learner. Apply to a course, get approved by your teacher, follow the syllabus, practice real problems and earn a certificate.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/learn" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#102d27] hover:bg-emerald-50">Explore courses <ArrowRight size={16} /></Link>
+            <Link href="/learn" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-navy hover:bg-brand-50">Explore courses <ArrowRight size={16} /></Link>
             <Link href="/materials" className="rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">Syllabus and materials</Link>
             <Link href="/dashboard" className="rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">My dashboard</Link>
           </div>
+        </div>
+        <div className="hidden rounded-2xl bg-white p-4 md:block"><Image src="/images/cfrsi-30.jpg" alt="30-year anniversary mark" width={1000} height={816} priority className="h-auto w-full" /></div>
         </div>
       </section>
 
@@ -51,7 +55,7 @@ export default async function Home() {
               <h3 className="mt-1 font-bold">{c.title}</h3>
               <p className="mt-2 line-clamp-3 flex-1 text-xs text-slate-500">{c.description}</p>
               <p className="mt-3 text-xs text-slate-500">{c.owner?.name ? `Teacher: ${c.owner.name} · ` : ""}{c._count.enrollments} enrolled</p>
-              <Link href={`/learn/${c.slug}`} className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-semibold hover:bg-emerald-50 hover:text-[#176b54]"><span className="flex items-center gap-2"><ClipboardCheck size={14} /> View and apply</span><ChevronRight size={15} /></Link>
+              <Link href={`/learn/${c.slug}`} className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-semibold hover:bg-emerald-50 hover:text-brand"><span className="flex items-center gap-2"><ClipboardCheck size={14} /> View and apply</span><ChevronRight size={15} /></Link>
             </div>))}</div>)}
       </section>
 
@@ -63,7 +67,7 @@ export default async function Home() {
               <div key={p.slug} className={`flex items-center gap-3 p-4 ${i ? "border-t border-slate-100" : ""}`}>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{p.title}</p><p className="mt-1 text-xs text-slate-400">{p.tags.slice(0, 3).join(" · ")}</p></div>
                 <span className="text-xs font-semibold text-slate-600">{p.difficulty.charAt(0) + p.difficulty.slice(1).toLowerCase()}</span>
-                <Link href={`/practice/${p.slug}`} aria-label={`Open ${p.title}`} className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-[#176b54]"><ArrowRight size={16} /></Link>
+                <Link href={`/practice/${p.slug}`} aria-label={`Open ${p.title}`} className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-brand"><ArrowRight size={16} /></Link>
               </div>))}
           </div>
         </div>
@@ -72,7 +76,7 @@ export default async function Home() {
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
             {[{ icon: ClipboardCheck, t: "Apply", d: "Ask to join a course from its page." }, { icon: BookOpen, t: "Get approved and learn", d: "Your teacher or an admin approves; lessons and the syllabus open up." }, { icon: Code2, t: "Practice", d: "Solve problems in the sandboxed code runner." }, { icon: BrainCircuit, t: "Master", d: "Follow the DSA roadmap and take assessments." }].map((s) => { const Icon = s.icon; return (
               <div key={s.t} className="flex gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Icon size={18} /></div><div><p className="text-sm font-bold">{s.t}</p><p className="mt-1 text-xs text-slate-500">{s.d}</p></div></div>); })}
-            <Link href="/dsa" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#176b54] py-3 text-sm font-semibold text-white hover:bg-[#125742]">Explore the DSA roadmap <ArrowRight size={15} /></Link>
+            <Link href="/dsa" className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-semibold text-white hover:bg-brand-700">Explore the DSA roadmap <ArrowRight size={15} /></Link>
           </div>
         </div>
       </section>

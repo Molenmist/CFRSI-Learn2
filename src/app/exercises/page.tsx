@@ -22,10 +22,10 @@ export default async function ExercisesPage() {
           {items.map((e) => (
             <li key={e.slug} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
               <div>
-                <Link href={`/exercises/${e.slug}`} className="font-semibold hover:text-[#176b54]">{e.title}</Link>
+                <Link href={`/exercises/${e.slug}`} className="font-semibold hover:text-brand">{e.title}</Link>
                 <p className="mt-1 text-xs text-slate-500">{TYPE_LABEL[e.type] ?? e.type} · {e.language} · {e.checkMode === "AUTO" ? "auto-checked" : "self-check"}</p>
               </div>
-              {e.completed && <span className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-[#176b54]">Done</span>}
+              {e.completed && <span className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-brand">Done</span>}
             </li>
           ))}
         </ul>

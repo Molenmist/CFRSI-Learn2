@@ -28,7 +28,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <article className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
-        <Link href="/practice" className="text-xs font-bold text-[#176b54]">← All problems</Link>
+        <Link href="/practice" className="text-xs font-bold text-brand">← All problems</Link>
         <div>
           <h1 className="text-2xl font-bold">{solved ? "✓ " : ""}{problem.title}</h1>
           <p className="mt-1 text-xs text-slate-500">{problem.difficulty.toLowerCase()} · {problem.category.replace(/_/g, " ").toLowerCase()} · {problem.timeLimitMs} ms · {problem.memoryLimitMb} MB</p>
@@ -64,7 +64,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
           </details>
         )}
         {problem.related.length > 0 && (
-          <p className="text-xs text-slate-600">Related: {problem.related.map((r, i) => <span key={r.slug}>{i > 0 && ", "}<Link href={`/practice/${r.slug}`} className="font-semibold text-[#176b54]">{r.title}</Link></span>)}</p>
+          <p className="text-xs text-slate-600">Related: {problem.related.map((r, i) => <span key={r.slug}>{i > 0 && ", "}<Link href={`/practice/${r.slug}`} className="font-semibold text-brand">{r.title}</Link></span>)}</p>
         )}
       </article>
 
@@ -76,7 +76,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ slug: 
             <ul className="mt-2 space-y-1 text-xs">
               {recent.map((r) => <li key={r.id} className="flex justify-between"><span>{r.status.replace(/_/g, " ").toLowerCase()} · {r.language}</span><span className="text-slate-500">{r.createdAt.toLocaleString("en-GB", { timeZone: "UTC" })} UTC</span></li>)}
             </ul>
-            <Link href="/practice/submissions" className="mt-2 inline-block text-xs font-semibold text-[#176b54]">Full history →</Link>
+            <Link href="/practice/submissions" className="mt-2 inline-block text-xs font-semibold text-brand">Full history →</Link>
           </section>
         )}
       </div>

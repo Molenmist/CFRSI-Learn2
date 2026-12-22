@@ -38,7 +38,7 @@ export function EnrollButton({ courseSlug, status }: { courseSlug: string; statu
       {status === "REJECTED" && <p role="status" className="text-xs font-semibold text-red-700">Your last request was not approved.</p>}
       {status === "APPROVED" && <p role="status" className="text-xs font-semibold text-emerald-700">You are enrolled.</p>}
       <button type="button" onClick={toggle} disabled={pending}
-        className="rounded-xl bg-[#176b54] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+        className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
         {label}
       </button>
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
@@ -75,7 +75,7 @@ export function CompleteToggle({ lessonId, completed }: { lessonId: string; comp
   return (
     <div className="space-y-2">
       <button type="button" onClick={toggle} disabled={pending} aria-pressed={completed}
-        className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${completed ? "bg-emerald-50 text-[#176b54] border border-emerald-200" : "bg-[#176b54] text-white"}`}>
+        className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${completed ? "bg-emerald-50 text-brand border border-emerald-200" : "bg-brand text-white"}`}>
         {pending ? "Saving..." : completed ? "Completed. Mark as not done" : "Mark lesson complete"}
       </button>
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}

@@ -13,7 +13,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ publicId
     const { publicId } = await params;
     const c = await verifyCertificate(publicId);
     if (!c || c.status !== "ISSUED") return apiError(404, "NOT_FOUND", "Certificate not found.");
-    const origin = process.env.APP_URL || new URL(req.url).origin;
+    // Certificates must always carry the canonical domain, never the host that happened to serve the request.
+    const origin = (process.env.APP_URL || process.env.AUTH_URL || "https://learn.cfrsi.in").replace(/\/$/, "");
     const pdf = buildCertificatePdf({ recipientName: c.recipientName, title: c.title, publicId: c.publicId, issuedAt: c.issuedAt, kind: c.kind, verifyUrl: `${origin}/verify/${c.publicId}` });
     return new Response(pdf as BodyInit, { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${c.publicId}.pdf"`, "X-Content-Type-Options": "nosniff" } });
   } catch (e) {

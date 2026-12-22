@@ -26,7 +26,7 @@ export function ForgotPasswordForm() {
       <Field id="email" label="Email"><input id="email" name="email" type="email" autoComplete="email" required className={inputClass} /></Field>
       <Status error={error} ok={ok} />
       <button type="submit" disabled={pending} className={`w-full ${buttonClass}`}>{pending ? "Sending..." : "Send reset link"}</button>
-      <p className="text-center text-sm text-slate-500"><Link href="/login" className="font-semibold text-[#176b54]">Back to log in</Link></p>
+      <p className="text-center text-sm text-slate-500"><Link href="/login" className="font-semibold text-brand">Back to log in</Link></p>
     </form>
   );
 }

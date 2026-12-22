@@ -32,11 +32,11 @@ export async function QuizListView({ kind }: { kind: Kind }) {
         <ul className="grid gap-4 md:grid-cols-2">
           {quizzes.map((q) => (
             <li key={q.slug} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-bold tracking-widest text-[#176b54]">{q.topic.toUpperCase()}</p>
-              <Link href={`${base(kind)}/${q.slug}`} className="mt-1 block text-lg font-bold hover:text-[#176b54]">{q.title}</Link>
+              <p className="text-xs font-bold tracking-widest text-brand">{q.topic.toUpperCase()}</p>
+              <Link href={`${base(kind)}/${q.slug}`} className="mt-1 block text-lg font-bold hover:text-brand">{q.title}</Link>
               <p className="mt-2 text-sm text-slate-600">{q.description}</p>
               <p className="mt-3 text-xs text-slate-500">{q.questionCount} questions · {limitText(q.timeLimitSec)} · pass at {q.passMarkPercent}% · {q.maxAttempts ? `${q.maxAttempts} attempts` : "unlimited attempts"}</p>
-              {q.bestScore !== null && <p className="mt-2 text-xs font-semibold text-[#176b54]">Your best score: {q.bestScore}%</p>}
+              {q.bestScore !== null && <p className="mt-2 text-xs font-semibold text-brand">Your best score: {q.bestScore}%</p>}
             </li>
           ))}
         </ul>
@@ -53,9 +53,9 @@ export async function QuizOverviewView({ kind, slug }: { kind: Kind; slug: strin
   const exhausted = attemptsRemaining === 0 && !openAttemptId;
   return (
     <div className="space-y-6">
-      <Link href={base(kind)} className="text-xs font-bold text-[#176b54]">← All {kind === "ASSESSMENT" ? "assessments" : "quizzes"}</Link>
+      <Link href={base(kind)} className="text-xs font-bold text-brand">← All {kind === "ASSESSMENT" ? "assessments" : "quizzes"}</Link>
       <header className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="text-xs font-bold tracking-widest text-[#176b54]">{quiz.topic.toUpperCase()}</p>
+        <p className="text-xs font-bold tracking-widest text-brand">{quiz.topic.toUpperCase()}</p>
         <h1 className="mt-1 text-2xl font-bold">{quiz.title}</h1>
         <p className="mt-2 text-sm text-slate-600">{quiz.description}</p>
         <ul className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
@@ -67,7 +67,7 @@ export async function QuizOverviewView({ kind, slug }: { kind: Kind; slug: strin
         </ul>
         <div className="mt-5">
           {!user ? (
-            <p className="text-sm text-slate-600"><Link href="/login" className="font-semibold text-[#176b54]">Log in</Link> to take this {noun(kind)}.</p>
+            <p className="text-sm text-slate-600"><Link href="/login" className="font-semibold text-brand">Log in</Link> to take this {noun(kind)}.</p>
           ) : exhausted ? (
             <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">You have used all {quiz.maxAttempts} attempts.</p>
           ) : openAttemptId ? (
@@ -92,7 +92,7 @@ export async function QuizOverviewView({ kind, slug }: { kind: Kind; slug: strin
                   <span>
                     {h.status === "IN_PROGRESS" ? "In progress" : h.status === "TIMED_OUT" ? "Timed out" : `${h.scorePercent}% · ${h.passed ? "Passed" : "Not passed"}`}
                   </span>
-                  <Link href={`${base(kind)}/attempt/${h.id}`} className="font-semibold text-[#176b54]">{h.status === "IN_PROGRESS" ? "Continue →" : "Review →"}</Link>
+                  <Link href={`${base(kind)}/attempt/${h.id}`} className="font-semibold text-brand">{h.status === "IN_PROGRESS" ? "Continue →" : "Review →"}</Link>
                 </li>
               ))}
             </ul>

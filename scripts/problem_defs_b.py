@@ -234,7 +234,7 @@ add(slug="kth-largest-element", title="K-th Largest Element", difficulty="MEDIUM
     hints=["Sorting the whole list works. Can you avoid storing and sorting everything?", "Keep a min-heap of the `k` largest values seen so far. Its smallest element is the answer."],
     editorial="Maintain a min-heap of size `k`. For each value, push it, and if the heap grows beyond `k`, pop the smallest. After processing everything, the heap's minimum is the `k`-th largest. This uses O(k) memory and O(n log k) time, which is better than sorting when `k` is small.",
     time="O(n log k)", space="O(k)", related=["validate-bst", "merge-intervals"],
-    py="import sys\nimport heapq\n\ndef solve(a, k):\n    # return the k-th largest value in a\n    return 0\n\ndata = sys.stdin.read().split()\nn, k = int(data[0]), int(data[1])\nprint(solve(list(map(int, data[2:2 + n])), k))\n",
+    py="import sys \n import heapq\n\ndef solve(a, k):\n    # return the k-th largest value in a\n    return 0\n\ndata = sys.stdin.read().split()\nn, k = int(data[0]), int(data[1])\nprint(solve(list(map(int, data[2:2 + n])), k))\n",
     js="const t = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconst n = t[0], k = t[1];\nconst a = t.slice(2, 2 + n);\n\nfunction solve(a, k) {\n  // return the k-th largest value in a\n  return 0;\n}\n\nconsole.log(String(solve(a, k)));\n",
     solve=solve_kth, hidden=gen_kth)
 

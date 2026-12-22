@@ -54,7 +54,7 @@ export function AiAssistant(props: { configured: boolean; limits?: { textChars: 
         </label>
         {needsCode && <label className="block text-sm font-semibold">Your code (optional, up to {props.limits?.codeChars} characters)
           <textarea value={code} onChange={(e) => setCode(e.target.value)} maxLength={props.limits?.codeChars} rows={8} spellCheck={false} className={`${cls} font-mono`} /></label>}
-        <button disabled={busy} className="rounded-xl bg-[#176b54] px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Thinking..." : "Ask"}</button>
+        <button disabled={busy} className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Thinking..." : "Ask"}</button>
         <p className="text-xs text-slate-500">Answers come from {props.provider === "llamacpp" ? "a model running on this server" : "an external AI provider"} and can be wrong. Your messages are not stored. Hints never show full solutions to problems you have not solved.</p>
       </form>
       <section aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-5">

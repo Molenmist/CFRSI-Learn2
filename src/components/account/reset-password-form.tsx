@@ -27,7 +27,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     return (
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
         <p role="status" className="text-sm text-emerald-700">Password updated.</p>
-        <Link href="/login" className="text-sm font-semibold text-[#176b54]">Go to log in</Link>
+        <Link href="/login" className="text-sm font-semibold text-brand">Go to log in</Link>
       </div>
     );
   }

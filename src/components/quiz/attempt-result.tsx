@@ -17,7 +17,7 @@ export function AttemptResult({ view }: { view: Finished }) {
   return (
     <div className="space-y-6">
       <header className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="text-xs font-bold tracking-widest text-[#176b54]">{view.quiz.kind === "ASSESSMENT" ? "ASSESSMENT REPORT" : "QUIZ RESULT"}</p>
+        <p className="text-xs font-bold tracking-widest text-brand">{view.quiz.kind === "ASSESSMENT" ? "ASSESSMENT REPORT" : "QUIZ RESULT"}</p>
         <h1 className="mt-1 text-2xl font-bold">{view.quiz.title}</h1>
         {view.status === "TIMED_OUT" && (
           <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Time ran out before your answers reached the server, so this attempt was recorded as timed out with no score.</p>
@@ -25,7 +25,7 @@ export function AttemptResult({ view }: { view: Finished }) {
         <div className="mt-4 flex flex-wrap items-end gap-6">
           <p className="text-4xl font-bold">{view.scorePercent}%</p>
           <p className="text-sm text-slate-600">{view.pointsEarned} of {view.pointsPossible} points</p>
-          <p className={`rounded-lg px-3 py-1 text-sm font-semibold ${view.passed ? "bg-emerald-50 text-[#176b54]" : "bg-red-50 text-red-700"}`}>
+          <p className={`rounded-lg px-3 py-1 text-sm font-semibold ${view.passed ? "bg-emerald-50 text-brand" : "bg-red-50 text-red-700"}`}>
             {view.passed ? "Passed" : "Not passed"} · pass mark {view.quiz.passMarkPercent}%
           </p>
         </div>
@@ -65,7 +65,7 @@ export function AttemptResult({ view }: { view: Finished }) {
         {view.results.map((r, i) => (
           <article key={r.questionId} className={`rounded-2xl border bg-white p-5 ${r.correct ? "border-emerald-200" : "border-red-200"}`}>
             <p className="text-sm font-semibold">{i + 1}. {r.prompt}</p>
-            <p className="mt-2 text-sm"><span className="font-semibold">Your answer:</span> {show(r, r.given)} {r.correct ? <span className="text-[#176b54]">✓ Correct</span> : <span className="text-red-700">✗ Incorrect</span>}</p>
+            <p className="mt-2 text-sm"><span className="font-semibold">Your answer:</span> {show(r, r.given)} {r.correct ? <span className="text-brand">✓ Correct</span> : <span className="text-red-700">✗ Incorrect</span>}</p>
             {!r.correct && <p className="mt-1 text-sm"><span className="font-semibold">Correct answer:</span> {show(r, Array.isArray(r.correctAnswer) ? r.correctAnswer[0] : r.correctAnswer)}</p>}
             <p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{r.explanation}</p>
           </article>
@@ -73,7 +73,7 @@ export function AttemptResult({ view }: { view: Finished }) {
       </section>
 
       <div className="flex flex-wrap gap-3 text-sm font-semibold">
-        <Link href={`${basePath}/${view.quiz.slug}`} className="text-[#176b54]">Attempt history and retake →</Link>
+        <Link href={`${basePath}/${view.quiz.slug}`} className="text-brand">Attempt history and retake →</Link>
         <Link href={basePath} className="text-slate-600">All {view.quiz.kind === "ASSESSMENT" ? "assessments" : "quizzes"}</Link>
       </div>
     </div>

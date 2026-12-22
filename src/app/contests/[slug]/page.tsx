@@ -18,7 +18,7 @@ export default async function ContestPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="space-y-6">
-      <Link href="/contests" className="text-xs font-bold text-[#176b54]">← All contests</Link>
+      <Link href="/contests" className="text-xs font-bold text-brand">← All contests</Link>
       <header className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
         <h1 className="text-2xl font-bold">{contest.title}</h1>
         <p className="text-sm text-slate-600">{contest.description}</p>
@@ -30,13 +30,13 @@ export default async function ContestPage({ params }: { params: Promise<{ slug: 
 
         <div>
           {!user ? (
-            <p className="text-sm text-slate-600"><Link href="/login" className="font-semibold text-[#176b54]">Log in</Link> to take part.</p>
+            <p className="text-sm text-slate-600"><Link href="/login" className="font-semibold text-brand">Log in</Link> to take part.</p>
           ) : phase !== "ENDED" && !registeredLive ? (
             <ContestAction slug={contest.slug} action="register" label="Register for free" />
           ) : phase !== "ENDED" ? (
-            <p role="status" className="text-sm font-semibold text-[#176b54]">✓ You are registered.</p>
+            <p role="status" className="text-sm font-semibold text-brand">✓ You are registered.</p>
           ) : participation?.mode === "VIRTUAL" ? (
-            <p role="status" className="text-sm font-semibold text-[#176b54]">Your virtual run is in progress.</p>
+            <p role="status" className="text-sm font-semibold text-brand">Your virtual run is in progress.</p>
           ) : !virtualStartedAt ? (
             <ContestAction slug={contest.slug} action="virtual" label="Start a virtual run" />
           ) : (
@@ -49,7 +49,7 @@ export default async function ContestPage({ params }: { params: Promise<{ slug: 
       <section aria-labelledby="problems" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 id="problems" className="text-lg font-bold">Problems</h2>
-          <Link href={`/contests/${contest.slug}/leaderboard`} className="text-sm font-semibold text-[#176b54]">Leaderboard →</Link>
+          <Link href={`/contests/${contest.slug}/leaderboard`} className="text-sm font-semibold text-brand">Leaderboard →</Link>
         </div>
         {contest.problems.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">Problems are revealed when the contest starts.</p>
@@ -59,7 +59,7 @@ export default async function ContestPage({ params }: { params: Promise<{ slug: 
           <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
             {contest.problems.map((p) => (
               <li key={p.label} className="flex items-center justify-between gap-3 p-4">
-                <Link href={`/contests/${contest.slug}/problem/${p.label}`} className="font-semibold hover:text-[#176b54]">{p.label}. {p.title}</Link>
+                <Link href={`/contests/${contest.slug}/problem/${p.label}`} className="font-semibold hover:text-brand">{p.label}. {p.title}</Link>
                 <span className="text-xs text-slate-500">{p.difficulty.toLowerCase()}</span>
               </li>
             ))}

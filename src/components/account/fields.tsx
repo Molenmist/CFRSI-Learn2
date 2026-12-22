@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 export const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none";
-export const buttonClass = "rounded-xl bg-[#176b54] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60";
+export const buttonClass = "rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60";
 
 export function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (

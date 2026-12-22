@@ -1,6 +1,12 @@
+import { redirect } from "next/navigation";
 import { RegisterForm } from "@/components/auth/register-form";
+import { localRegistrationAllowed, portalRegisterUrl } from "@/lib/portal/config";
+
+export const dynamic = "force-dynamic";
 
 export default function RegisterPage() {
+  // Admission happens on the CFRSI portal. Learn only opens for admitted students.
+  if (!localRegistrationAllowed()) redirect(portalRegisterUrl());
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div>

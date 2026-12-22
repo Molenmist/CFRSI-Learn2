@@ -21,7 +21,7 @@ export const exerciseCheckSchema = z
   .strict();
 
 export const bookmarkSchema = z
-  .object({ itemType: z.enum(["LESSON", "DOC"]), itemId: z.string().min(1).max(64) })
+  .object({ itemType: z.enum(["LESSON", "DOC", "BUILTIN"]), itemId: z.string().min(1).max(64) })
   .strict();
 
 export const docSearchSchema = z.object({

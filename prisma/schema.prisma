@@ -60,6 +60,8 @@ model User {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   authTokens         AuthToken[]
+  portalLink         PortalLink?
+  contentProgress    ContentProgress[]
   enrollments Enrollment[]
   submissions Submission[]
   progress    LessonProgress[]
@@ -911,3 +913,45 @@ model PlatformSetting {
   updatedById String?
 }
 
+
+// Link between a Learn student and the CFRSI portal registration that admitted them. The portal is the authority on admission.
+model PortalLink {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  portalStudentId String   @unique
+  registrationId  String
+  batchCode       String
+  /// Portal status at the last check, e.g. "Admitted", "Shortlisted"
+  status          String
+  admitted        Boolean  @default(false)
+  /// When the portal last confirmed this status. Access is refused if it gets too old (see PORTAL_GRACE_SECONDS).
+  checkedAt       DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// One-time use of portal hand-off tokens (replay protection). Rows are deleted after they expire.
+model SsoReplay {
+  jti       String   @id
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+// Progress through the built-in interactive lessons (src/content/dsa, ...), which are not rows in the Lesson table.
+// One row per (user, lesson). Saved lessons use Bookmark (itemType BUILTIN); XP and streaks use XpEvent and ActivityDay.
+model ContentProgress {
+  id            String    @id @default(cuid())
+  userId        String
+  lessonSlug    String
+  completedAt   DateTime?
+  /// Seconds the lesson page was open and visible, credited by server-side rules (see src/lib/learning/progress.ts)
+  secondsSpent  Int       @default(0)
+  /// Last visit or heartbeat; "current lesson" is the most recent unfinished one
+  lastVisitedAt DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, lessonSlug])
+  @@index([userId, lastVisitedAt])
+}

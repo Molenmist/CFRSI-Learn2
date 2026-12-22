@@ -33,7 +33,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">No submissions yet. <Link href="/practice" className="font-semibold text-[#176b54]">Pick a problem</Link>.</p>
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">No submissions yet. <Link href="/practice" className="font-semibold text-brand">Pick a problem</Link>.</p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
@@ -42,8 +42,8 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-slate-100">
                   <td className="p-3 text-xs text-slate-500">{r.createdAt.toLocaleString("en-GB", { timeZone: "UTC" })}</td>
-                  <td className="p-3"><Link href={`/practice/${r.problem.slug}`} className="font-semibold text-[#176b54]">{r.problem.title}</Link></td>
-                  <td className={`p-3 font-semibold ${r.status === "ACCEPTED" ? "text-[#176b54]" : "text-red-700"}`}>{r.status.replace(/_/g, " ").toLowerCase()}</td>
+                  <td className="p-3"><Link href={`/practice/${r.problem.slug}`} className="font-semibold text-brand">{r.problem.title}</Link></td>
+                  <td className={`p-3 font-semibold ${r.status === "ACCEPTED" ? "text-brand" : "text-red-700"}`}>{r.status.replace(/_/g, " ").toLowerCase()}</td>
                   <td className="p-3">{r.passedTests}/{r.totalTests}</td>
                   <td className="p-3">{r.runtimeMs ?? "–"} ms</td>
                   <td className="p-3">{r.language}</td>
@@ -54,7 +54,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
         </div>
       )}
       {totalPages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center justify-between text-sm font-semibold text-[#176b54]">
+        <nav aria-label="Pagination" className="flex items-center justify-between text-sm font-semibold text-brand">
           {page > 1 ? <Link href={`/practice/submissions?page=${page - 1}`}>← Newer</Link> : <span />}
           <span className="text-xs font-normal text-slate-500">Page {page} of {totalPages}</span>
           {page < totalPages ? <Link href={`/practice/submissions?page=${page + 1}`}>Older →</Link> : <span />}

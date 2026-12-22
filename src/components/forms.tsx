@@ -75,8 +75,8 @@ export function FormPost(props: {
         </label>
       ))}
       {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      {ok && <p role="status" className="rounded-lg bg-emerald-50 p-2 text-sm text-[#176b54]">{ok}</p>}
-      <button disabled={busy} className="rounded-xl bg-[#176b54] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Please wait..." : props.submitLabel}</button>
+      {ok && <p role="status" className="rounded-lg bg-emerald-50 p-2 text-sm text-brand">{ok}</p>}
+      <button disabled={busy} className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Please wait..." : props.submitLabel}</button>
     </form>
   );
 }
@@ -85,7 +85,7 @@ export function ActionButton(props: { url: string; method?: "POST" | "DELETE" | 
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tone = props.tone === "primary" ? "bg-[#176b54] text-white" : props.tone === "danger" ? "border border-red-300 text-red-700" : "border border-slate-300 text-slate-700";
+  const tone = props.tone === "primary" ? "bg-brand text-white" : props.tone === "danger" ? "border border-red-300 text-red-700" : "border border-slate-300 text-slate-700";
   return (
     <span className="inline-flex flex-col gap-1">
       <button type="button" disabled={busy} className={`rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${tone}`}
@@ -140,7 +140,7 @@ export function VoteButtons(props: { targetType: "POST" | "REPLY"; targetId: str
   }
   return (
     <span className="inline-flex items-center gap-1 text-sm">
-      <button type="button" aria-label="Upvote" aria-pressed={mine === 1} onClick={() => vote(1)} className={`rounded px-2 ${mine === 1 ? "bg-emerald-100 text-[#176b54]" : "text-slate-500"}`}>▲</button>
+      <button type="button" aria-label="Upvote" aria-pressed={mine === 1} onClick={() => vote(1)} className={`rounded px-2 ${mine === 1 ? "bg-emerald-100 text-brand" : "text-slate-500"}`}>▲</button>
       <strong aria-label="Score">{score}</strong>
       <button type="button" aria-label="Downvote" aria-pressed={mine === -1} onClick={() => vote(-1)} className={`rounded px-2 ${mine === -1 ? "bg-red-100 text-red-700" : "text-slate-500"}`}>▼</button>
       {error && <span role="alert" className="text-xs text-red-700">{error}</span>}

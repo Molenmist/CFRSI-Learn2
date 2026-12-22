@@ -189,19 +189,19 @@ export function PlaygroundApp(props: { initial: InitialProject; projects: Projec
             {(Object.keys(LANG_LABEL) as PlaygroundLanguage[]).map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
           </select>
         </label>
-        <button type="button" onClick={() => void run()} disabled={busy === "run"} className="rounded-xl bg-[#176b54] px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy === "run" ? "Running..." : isWeb ? "Update preview" : "Run"}</button>
+        <button type="button" onClick={() => void run()} disabled={busy === "run"} className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy === "run" ? "Running..." : isWeb ? "Update preview" : "Run"}</button>
         <button type="button" onClick={() => editorRef.current?.getAction("editor.action.formatDocument")?.run()} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">Format</button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Project files">
         {files.map((f) => (
           <button key={f.name} role="tab" aria-selected={f.name === activeFile?.name} type="button" onClick={() => setActive(f.name)}
-            className={`rounded-t-lg border px-3 py-1.5 text-xs font-semibold ${f.name === activeFile?.name ? "border-[#176b54] bg-emerald-50 text-[#176b54]" : "border-slate-300 bg-white text-slate-600"}`}>{f.name}</button>
+            className={`rounded-t-lg border px-3 py-1.5 text-xs font-semibold ${f.name === activeFile?.name ? "border-brand bg-emerald-50 text-brand" : "border-slate-300 bg-white text-slate-600"}`}>{f.name}</button>
         ))}
         {newName === null ? (
           <button type="button" onClick={() => setNewName("")} disabled={files.length >= MAX_FILES} className="rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40">+ File</button>
         ) : (
-          <span className="flex gap-1"><input autoFocus aria-label="New file name" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addFile()} placeholder={`name${EXTENSION[language]}`} className="w-36 rounded border border-slate-300 p-1 text-xs" /><button type="button" onClick={addFile} className="text-xs font-semibold text-[#176b54]">Add</button><button type="button" onClick={() => setNewName(null)} className="text-xs text-slate-500">Cancel</button></span>
+          <span className="flex gap-1"><input autoFocus aria-label="New file name" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addFile()} placeholder={`name${EXTENSION[language]}`} className="w-36 rounded border border-slate-300 p-1 text-xs" /><button type="button" onClick={addFile} className="text-xs font-semibold text-brand">Add</button><button type="button" onClick={() => setNewName(null)} className="text-xs text-slate-500">Cancel</button></span>
         )}
         {renaming === null ? (
           <>
@@ -209,7 +209,7 @@ export function PlaygroundApp(props: { initial: InitialProject; projects: Projec
             <button type="button" onClick={removeFile} className="text-xs text-red-700 underline">Delete</button>
           </>
         ) : (
-          <span className="flex gap-1"><input autoFocus aria-label="Rename file" value={renaming} onChange={(e) => setRenaming(e.target.value)} onKeyDown={(e) => e.key === "Enter" && renameFile()} className="w-36 rounded border border-slate-300 p-1 text-xs" /><button type="button" onClick={renameFile} className="text-xs font-semibold text-[#176b54]">Save name</button><button type="button" onClick={() => setRenaming(null)} className="text-xs text-slate-500">Cancel</button></span>
+          <span className="flex gap-1"><input autoFocus aria-label="Rename file" value={renaming} onChange={(e) => setRenaming(e.target.value)} onKeyDown={(e) => e.key === "Enter" && renameFile()} className="w-36 rounded border border-slate-300 p-1 text-xs" /><button type="button" onClick={renameFile} className="text-xs font-semibold text-brand">Save name</button><button type="button" onClick={() => setRenaming(null)} className="text-xs text-slate-500">Cancel</button></span>
         )}
       </div>
 
@@ -238,7 +238,7 @@ export function PlaygroundApp(props: { initial: InitialProject; projects: Projec
       {language === "sql" && <p className="text-xs text-slate-500">SQL runs on a fresh in-memory SQLite database. <code>setup.sql</code> builds the data and <code>query.sql</code> is the query. The result of the last SELECT is printed with a header row.</p>}
 
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-[#176b54]">{notice}</p>}
+      {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-brand">{notice}</p>}
 
       {isWeb ? (
         <section aria-label="Live preview" className="grid gap-4 lg:grid-cols-2">
@@ -256,7 +256,7 @@ export function PlaygroundApp(props: { initial: InitialProject; projects: Projec
           <p className="text-sm font-semibold">Output</p>
           {!result ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">{busy === "run" ? "Running in the sandbox..." : "Run your code to see its output here."}</p> : (
             <div className="space-y-2">
-              <p className={`text-sm font-semibold ${result.status === "OK" ? "text-[#176b54]" : "text-red-700"}`}>{STATUS_TEXT[result.status] ?? result.status} <span className="font-normal text-slate-500">· {result.runtimeMs} ms · {Math.round(result.memoryKb / 1024)} MB</span></p>
+              <p className={`text-sm font-semibold ${result.status === "OK" ? "text-brand" : "text-red-700"}`}>{STATUS_TEXT[result.status] ?? result.status} <span className="font-normal text-slate-500">· {result.runtimeMs} ms · {Math.round(result.memoryKb / 1024)} MB</span></p>
               {result.stdout && <pre className="max-h-72 overflow-auto rounded-xl bg-slate-900 p-3 text-xs text-slate-100">{result.stdout}</pre>}
               {result.stderr && <pre role="alert" className="max-h-60 overflow-auto rounded-xl bg-red-50 p-3 text-xs text-red-800">{result.stderr}</pre>}
               {!result.stdout && !result.stderr && result.status === "OK" && <p className="text-xs text-slate-500">The program finished without printing anything.</p>}
@@ -266,7 +266,7 @@ export function PlaygroundApp(props: { initial: InitialProject; projects: Projec
       )}
 
       <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
-        <button type="button" onClick={() => void save()} disabled={busy === "save"} className="rounded-xl bg-[#176b54] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy === "save" ? "Saving..." : projectId ? "Save" : "Save project"}</button>
+        <button type="button" onClick={() => void save()} disabled={busy === "save"} className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{busy === "save" ? "Saving..." : projectId ? "Save" : "Save project"}</button>
         <button type="button" onClick={downloadProject} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Download {files.length > 1 ? ".zip" : "file"}</button>
         {projectId && (shareId ? <button type="button" onClick={() => void toggleShare(false)} disabled={busy === "share"} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Stop sharing</button> : <button type="button" onClick={() => void toggleShare(true)} disabled={busy === "share"} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Create share link</button>)}
         {loggedIn && projects.length > 0 && (

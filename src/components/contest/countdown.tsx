@@ -28,7 +28,7 @@ export function Countdown({ targetMs, serverNowMs, label }: { targetMs: number; 
     return () => clearInterval(id);
   }, [targetMs, router]);
   return (
-    <p role="timer" aria-live="off" className="inline-block rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-[#176b54]">
+    <p role="timer" aria-live="off" className="inline-block rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-brand">
       {label}: {fmt(left)}
     </p>
   );

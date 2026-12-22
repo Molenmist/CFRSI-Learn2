@@ -83,7 +83,7 @@ export function QuizRunner(props: {
       <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 backdrop-blur">
         <p className="text-sm text-slate-600">{answered} of {questions.length} answered</p>
         {remaining !== null && (
-          <p role="timer" aria-live="off" className={`rounded-lg px-3 py-1 text-sm font-bold ${remaining <= 60 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-[#176b54]"}`}>
+          <p role="timer" aria-live="off" className={`rounded-lg px-3 py-1 text-sm font-bold ${remaining <= 60 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-brand"}`}>
             Time left {formatClock(remaining)}
           </p>
         )}
@@ -97,7 +97,7 @@ export function QuizRunner(props: {
         lastSection = q.section;
         return (
           <section key={q.id} aria-labelledby={`q-${q.id}`}>
-            {header && <h2 className="mb-3 mt-2 text-sm font-bold uppercase tracking-widest text-[#176b54]">{header}</h2>}
+            {header && <h2 className="mb-3 mt-2 text-sm font-bold uppercase tracking-widest text-brand">{header}</h2>}
             <fieldset className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
               <legend id={`q-${q.id}`} className="px-1 text-sm font-semibold">{i + 1}. {q.prompt} <span className="font-normal text-slate-400">({q.points} pt{q.points === 1 ? "" : "s"})</span></legend>
               {q.codeSnippet && <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs text-slate-100"><code>{q.codeSnippet}</code></pre>}
@@ -128,7 +128,7 @@ export function QuizRunner(props: {
 
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button type="button" onClick={() => void submit()} disabled={submitting}
-        className="rounded-xl bg-[#176b54] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
+        className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
         {submitting ? "Submitting..." : "Submit answers"}
       </button>
     </div>
