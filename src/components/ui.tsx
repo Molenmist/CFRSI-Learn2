@@ -1,0 +1,3 @@
+import { ArrowUpRight } from "lucide-react";
+export function SectionHeading({title,subtitle,action}:{title:string;subtitle?:string;action?:string}){return <div className="mb-5 flex items-end justify-between gap-3"><div><h2 className="text-lg font-bold tracking-tight text-slate-900">{title}</h2>{subtitle&&<p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div>{action&&<a href="#" className="flex items-center gap-1 text-xs font-semibold text-brand">{action}<ArrowUpRight size={14}/></a>}</div>}
+export function ProgressBar({value}:{value:number}){return <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brand-500" style={{width:`${value}%`}}/></div>}

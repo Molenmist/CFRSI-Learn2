@@ -1,0 +1,16 @@
+{
+  "name": "cfrsi-learn-judge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sandboxed code judge for CFRSI Learn. Zero npm dependencies: Node built-ins plus the Docker CLI.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:integration": "node test/run-integration.mjs",
+    "build:runner": "docker build -t cfrsi-learn-runner:1 runner"
+  }
+}

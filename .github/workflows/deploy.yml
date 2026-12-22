@@ -1,0 +1,52 @@
+name: Auto Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: ${{ secrets.SERVER_HOST }}
+
+      - name: Deploy to Ubuntu
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: cfrsi
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: 22
+          script_stop: true
+          script: |
+            set -e
+
+            echo "Starting deployment..."
+            cd /home/cfrsi/CFRSI-Learn2
+            fuser -k 8081/tcp
+            git fetch origin main
+            git reset --hard origin/main
+
+            echo "Pulling latest changes..."
+            git fetch origin
+            git reset --hard origin/main
+
+            git pull --ff-only origin main
+
+            echo "Installing dependencies..."
+            npm install
+
+            echo "Building application..."
+            PORT=8081 npm run dev
+
+            echo "Build completed successfully!"

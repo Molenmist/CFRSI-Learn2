@@ -1,0 +1,16 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+dist/
+build/
+coverage/
+.DS_Store
+.uploads
+storage-data
+test-results
+playwright-report
+*.tsbuildinfo
+*.log
+nohup.out
