@@ -57,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section aria-labelledby="my-courses" className="space-y-4">
-        <h2 id="my-courses" className="text-lg font-bold">My courses</h2>
+        <h2 id="my-courses" className="text-lg font-bold">My all courses</h2>
         {enrollments.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
             You have not applied to any course yet. <Link href="/learn" className="font-semibold text-[#176b54]">Browse courses</Link> and apply; a teacher or admin approves each request.
