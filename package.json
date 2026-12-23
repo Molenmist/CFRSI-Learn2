@@ -52,5 +52,13 @@
     "prisma@6.19.3": true,
     "esbuild@0.21.5": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.18"
+    },
+    "dompurify": "3.5.0",
+    "effect": "3.22.1",
+    "deepmerge-ts": "8.0.3"
   }
 }
