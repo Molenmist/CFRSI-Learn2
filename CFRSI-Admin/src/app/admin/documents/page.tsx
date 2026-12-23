@@ -19,7 +19,7 @@ export default async function DocumentApprovalsPage() {
       {docs.length === 0 ? <p role="status" className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">No documents are waiting.</p> : (
         <ul className="space-y-4">{docs.map((d) => (
           <li key={d.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-            <div><a href={`${learnUrl()}/materials/${d.id}`}\1>{d.title}</a>
+            <div><a href={`${learnUrl()}/materials/${d.id}`}>{d.title}</a>
               <p className="text-xs text-slate-500">{d.course.title} · {KIND_LABEL[d.kind]} · from {d.uploadedBy?.name ?? "a teacher"}{d.fileName ? ` · file: ${d.fileName}` : ""}</p></div>
             <div className="rounded-xl bg-slate-50 p-3 text-sm">
               <p className="mb-1 text-xs font-bold tracking-widest text-slate-500">AI REVIEW (ADVISORY)</p>

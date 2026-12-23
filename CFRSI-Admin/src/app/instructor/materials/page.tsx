@@ -23,7 +23,7 @@ export default async function MaterialsManagePage() {
           <ul className="space-y-3">{docs.map((d) => (
             <li key={d.id} className="rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div><a href={`${learnUrl()}/materials/${d.id}`}\1>{d.title}</a><p className="text-xs text-slate-500">{d.course.title} · {KIND_LABEL[d.kind]}</p></div>
+                <div><a href={`${learnUrl()}/materials/${d.id}`}>{d.title}</a><p className="text-xs text-slate-500">{d.course.title} · {KIND_LABEL[d.kind]}</p></div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${BADGE[d.status]}`}>{LABEL[d.status]}</span>
               </div>
               {d.reviewNote && <p className="mt-2 text-xs text-slate-600">Admin note: {d.reviewNote}</p>}
