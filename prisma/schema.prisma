@@ -1,130 +1,96 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
-  // Used by `prisma migrate`. Same as DATABASE_URL for a normal Postgres; the direct (non-pooled) connection on Supabase.
   directUrl = env("DIRECT_URL")
 }
-enum UserRole {
-  STUDENT
-  INSTRUCTOR
-  ADMIN
-  SUPER_ADMIN
-  MODERATOR
-  CONTENT_MANAGER
-}
-enum ProfileVisibility {
-  PUBLIC
-  PRIVATE
-}
-enum AuthTokenType {
-  EMAIL_VERIFICATION
-  PASSWORD_RESET
-}
-enum ThemePreference {
-  LIGHT
-  DARK
-  SYSTEM
-}
-enum Difficulty {
-  EASY
-  MEDIUM
-  HARD
-}
-enum SubmissionStatus {
-  PENDING
-  RUNNING
-  ACCEPTED
-  WRONG_ANSWER
-  COMPILATION_ERROR
-  RUNTIME_ERROR
-  TIME_LIMIT_EXCEEDED
-  MEMORY_LIMIT_EXCEEDED
-  INTERNAL_ERROR
-}
+
 model User {
-  id                 String            @id @default(cuid())
-  name               String?
-  email              String            @unique
-  passwordHash       String?
-  emailVerifiedAt    DateTime?
-  username           String?           @unique
-  bio                String?           @db.VarChar(500)
-  skills             String[]          @default([])
-  image              String?
-  role               UserRole          @default(STUDENT)
-  profileVisibility  ProfileVisibility @default(PRIVATE)
-  theme              ThemePreference   @default(SYSTEM)
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-  authTokens         AuthToken[]
-  portalLink         PortalLink?
-  contentProgress    ContentProgress[]
-  enrollments Enrollment[]
-  submissions Submission[]
-  progress    LessonProgress[]
-  posts       Post[]
-  replies     Reply[]
-  bookmarks   Bookmark[]
-  certificates Certificate[]
-  projectSubmissions ProjectSubmission[] @relation("SubmissionAuthor")
-  projectsCreated Project[] @relation("ProjectCreator")
-  reviewsDone ProjectSubmission[] @relation("SubmissionReviewer")
-  coursesOwned Course[] @relation("CourseOwner")
-  quizzesOwned Quiz[] @relation("QuizOwner")
-  votes Vote[]
-  follows Follow[] @relation("Follower")
-  savedPosts SavedPost[]
-  reportsFiled Report[] @relation("Reporter")
-  reportsHandled Report[] @relation("ReportHandler")
-  warnings Warning[] @relation("Warned")
-  warningsIssued Warning[] @relation("WarnedBy")
-  groupsOwned StudyGroup[] @relation("GroupOwner")
-  groupMemberships GroupMember[]
-  xpEvents XpEvent[]
-  activityDays ActivityDay[]
-  badges UserBadge[]
-  auditLogs AuditLog[] @relation("AuditActor")
-  suspendedAt DateTime?
-  enrollmentsDecided Enrollment[] @relation("EnrollmentDecider")
-  documentsUploaded CourseDocument[] @relation("DocumentUploader")
-  documentsReviewed CourseDocument[] @relation("DocumentReviewer")
-  notifications Notification[]
-  quizAttempts     QuizAttempt[]
-  exerciseAttempts ExerciseAttempt[]
+  id                   String                @id @default(cuid())
+  name                 String?
+  email                String                @unique
+  passwordHash         String?
+  emailVerifiedAt      DateTime?
+  username             String?               @unique
+  bio                  String?               @db.VarChar(500)
+  skills               String[]              @default([])
+  image                String?
+  role                 UserRole              @default(STUDENT)
+  profileVisibility    ProfileVisibility     @default(PRIVATE)
+  theme                ThemePreference       @default(SYSTEM)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  suspendedAt          DateTime?
+  activityDays         ActivityDay[]
+  auditLogs            AuditLog[]            @relation("AuditActor")
+  authTokens           AuthToken[]
+  bookmarks            Bookmark[]
+  certificates         Certificate[]
+  contentProgress      ContentProgress[]
   contestRegistrations ContestRegistration[]
-  playgroundProjects PlaygroundProject[]
+  coursesOwned         Course[]              @relation("CourseOwner")
+  documentsReviewed    CourseDocument[]      @relation("DocumentReviewer")
+  documentsUploaded    CourseDocument[]      @relation("DocumentUploader")
+  enrollmentsDecided   Enrollment[]          @relation("EnrollmentDecider")
+  enrollments          Enrollment[]
+  exerciseAttempts     ExerciseAttempt[]
+  follows              Follow[]              @relation("Follower")
+  groupMemberships     GroupMember[]
+  progress             LessonProgress[]
+  notifications        Notification[]
+  playgroundProjects   PlaygroundProject[]
+  portalLink           PortalLink?
+  posts                Post[]
+  projectsCreated      Project[]             @relation("ProjectCreator")
+  reviewsDone          ProjectSubmission[]   @relation("SubmissionReviewer")
+  projectSubmissions   ProjectSubmission[]   @relation("SubmissionAuthor")
+  quizzesOwned         Quiz[]                @relation("QuizOwner")
+  quizAttempts         QuizAttempt[]
+  replies              Reply[]
+  reportsHandled       Report[]              @relation("ReportHandler")
+  reportsFiled         Report[]              @relation("Reporter")
+  savedPosts           SavedPost[]
+  groupsOwned          StudyGroup[]          @relation("GroupOwner")
+  submissions          Submission[]
+  badges               UserBadge[]
+  votes                Vote[]
+  warningsIssued       Warning[]             @relation("WarnedBy")
+  warnings             Warning[]             @relation("Warned")
+  xpEvents             XpEvent[]
 }
 
 model AuthToken {
-  id         String        @id @default(cuid())
-  type       AuthTokenType
-  tokenHash  String        @unique
-  expiresAt  DateTime
-  usedAt     DateTime?
-  createdAt  DateTime      @default(now())
-  userId     String
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String        @id @default(cuid())
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, type])
 }
 
 model Course {
-  id          String   @id @default(cuid())
-  slug        String   @unique
+  id          String           @id @default(cuid())
+  slug        String           @unique
   title       String
   description String
   category    String
   level       String
-  published   Boolean  @default(false)
+  published   Boolean          @default(false)
   ownerId     String?
-  owner       User?    @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now())
+  owner       User?            @relation("CourseOwner", fields: [ownerId], references: [id])
+  documents   CourseDocument[]
   modules     CourseModule[]
   enrollments Enrollment[]
-  documents   CourseDocument[]
-  createdAt   DateTime @default(now())
 }
+
 model CourseModule {
   id       String   @id @default(cuid())
   title    String
@@ -133,74 +99,58 @@ model CourseModule {
   course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons  Lesson[]
 }
+
 model Lesson {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String
-  content     String
-  position    Int
-  moduleId    String
-  module      CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
-  exercises   Exercise[]
+  id            String               @id @default(cuid())
+  title         String
+  slug          String
+  content       String
+  position      Int
+  moduleId      String
+  exercises     Exercise[]
+  module        CourseModule         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress      LessonProgress[]
   roadmapTopics RoadmapTopicLesson[]
+
   @@unique([moduleId, slug])
 }
+
 model LessonProgress {
   id        String   @id @default(cuid())
   userId    String
   lessonId  String
   completed Boolean  @default(false)
   updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, lessonId])
 }
-enum EnrollmentStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
+
 model Enrollment {
-  id        String           @id @default(cuid())
-  userId    String
-  courseId  String
-  status    EnrollmentStatus @default(PENDING)
-  decidedById String?
-  decidedAt   DateTime?
-  decisionNote String?       @db.VarChar(300)
-  createdAt DateTime         @default(now())
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  decidedBy User?            @relation("EnrollmentDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  id           String           @id @default(cuid())
+  userId       String
+  courseId     String
+  status       EnrollmentStatus @default(PENDING)
+  decidedById  String?
+  decidedAt    DateTime?
+  decisionNote String?          @db.VarChar(300)
+  createdAt    DateTime         @default(now())
+  course       Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  decidedBy    User?            @relation("EnrollmentDecider", fields: [decidedById], references: [id])
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, courseId])
   @@index([courseId, status])
 }
 
-// ===== Course documents: syllabus and study material, approved by an admin before students can see it =====
-enum DocumentKind {
-  SYLLABUS
-  NOTES
-  ASSIGNMENT
-  OTHER
-}
-enum DocumentStatus {
-  PENDING_REVIEW
-  APPROVED
-  REJECTED
-}
-enum AiReviewStatus {
-  NOT_RUN
-  COMPLETED
-  UNAVAILABLE
-}
 model CourseDocument {
   id           String         @id @default(cuid())
   courseId     String
   uploadedById String?
   title        String         @db.VarChar(120)
   kind         DocumentKind
-  /** Markdown typed or pasted by the teacher. Either bodyText or a file (fileKey) must be present. */
+  /// * Markdown typed or pasted by the teacher. Either bodyText or a file (fileKey) must be present.
   bodyText     String?
   fileKey      String?
   fileName     String?
@@ -208,7 +158,7 @@ model CourseDocument {
   fileSize     Int?
   status       DocumentStatus @default(PENDING_REVIEW)
   aiStatus     AiReviewStatus @default(NOT_RUN)
-  /** Advisory only. Never shown to students; an admin makes the decision. */
+  /// * Advisory only. Never shown to students; an admin makes the decision.
   aiReview     String?
   aiNote       String?        @db.VarChar(200)
   aiReviewedAt DateTime?
@@ -217,54 +167,41 @@ model CourseDocument {
   reviewNote   String?        @db.VarChar(300)
   createdAt    DateTime       @default(now())
   course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  uploadedBy   User?          @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
-  reviewedBy   User?          @relation("DocumentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedBy   User?          @relation("DocumentReviewer", fields: [reviewedById], references: [id])
+  uploadedBy   User?          @relation("DocumentUploader", fields: [uploadedById], references: [id])
+
   @@index([courseId, status])
   @@index([status, createdAt])
 }
-// ===== Phase 4: problems, submissions, DSA roadmap =====
-enum ProblemCategory {
-  FOUNDATIONS
-  ARRAYS
-  STRINGS
-  SEARCHING_SORTING
-  LINKED_LISTS
-  STACKS_QUEUES
-  HASHING
-  TREES
-  HEAPS
-  GRAPHS
-  DYNAMIC_PROGRAMMING
-  ADVANCED
-}
 
 model Problem {
-  id              String          @id @default(cuid())
-  slug            String          @unique
+  id              String                @id @default(cuid())
+  slug            String                @unique
   title           String
-  description     String          // Markdown
+  description     String
   difficulty      Difficulty
   category        ProblemCategory
-  tags            String[]        @default([])
+  tags            String[]              @default([])
   inputFormat     String
   outputFormat    String
-  constraints     String          // Markdown list
-  samples         Json            // [{ input, output, explanation? }]
-  hints           String[]        @default([])
-  editorial       String?         // Markdown. Never shown while a contest containing this problem is running.
+  constraints     String
+  samples         Json
+  hints           String[]              @default([])
+  editorial       String?
   timeComplexity  String?
   spaceComplexity String?
-  timeLimitMs     Int             @default(2000)
-  memoryLimitMb   Int             @default(256)
-  relatedSlugs    String[]        @default([])
-  published       Boolean         @default(false)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  starters        ProblemStarter[]
-  testCases       TestCase[]
-  submissions     Submission[]
+  timeLimitMs     Int                   @default(2000)
+  memoryLimitMb   Int                   @default(256)
+  relatedSlugs    String[]              @default([])
+  published       Boolean               @default(false)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
   contestProblems ContestProblem[]
+  starters        ProblemStarter[]
   roadmapTopics   RoadmapTopicProblem[]
+  submissions     Submission[]
+  testCases       TestCase[]
+
   @@index([category, difficulty])
 }
 
@@ -274,10 +211,10 @@ model ProblemStarter {
   language  String
   code      String
   problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@unique([problemId, language])
 }
 
-// Hidden test rows (isPublic = false) must only ever be read by the judge pipeline on the server.
 model TestCase {
   id        String  @id @default(cuid())
   problemId String
@@ -286,6 +223,7 @@ model TestCase {
   expected  String
   isPublic  Boolean @default(false)
   problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@unique([problemId, position])
 }
 
@@ -300,13 +238,14 @@ model Submission {
   memoryKb    Int?
   passedTests Int              @default(0)
   totalTests  Int              @default(0)
-  testResults Json?            // [{ index, isPublic, status, runtimeMs, memoryKb }]. Never contains hidden input or output.
+  testResults Json?
   contestId   String?
   contestMode ContestMode?
   createdAt   DateTime         @default(now())
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contest     Contest?         @relation(fields: [contestId], references: [id])
   problem     Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  contest     Contest?         @relation(fields: [contestId], references: [id], onDelete: SetNull)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, createdAt])
   @@index([userId, problemId, status])
   @@index([contestId, createdAt])
@@ -322,16 +261,17 @@ model RoadmapModule {
 }
 
 model RoadmapTopic {
-  id        String        @id @default(cuid())
+  id        String                 @id @default(cuid())
   moduleId  String
-  slug      String        @unique
+  slug      String                 @unique
   title     String
   summary   String
   position  Int
-  module    RoadmapModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  lessons   RoadmapTopicLesson[]
+  module    RoadmapModule          @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   exercises RoadmapTopicExercise[]
+  lessons   RoadmapTopicLesson[]
   problems  RoadmapTopicProblem[]
+
   @@unique([moduleId, position])
 }
 
@@ -340,8 +280,9 @@ model RoadmapTopicLesson {
   topicId  String
   lessonId String
   position Int
-  topic    RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
   lesson   Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  topic    RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
   @@unique([topicId, lessonId])
 }
 
@@ -350,8 +291,9 @@ model RoadmapTopicExercise {
   topicId    String
   exerciseId String
   position   Int
-  topic      RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
   exercise   Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  topic      RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
   @@unique([topicId, exerciseId])
 }
 
@@ -360,77 +302,30 @@ model RoadmapTopicProblem {
   topicId   String
   problemId String
   position  Int
-  topic     RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
   problem   Problem      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  topic     RoadmapTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
   @@unique([topicId, problemId])
 }
 
-
-enum CertificateStatus {
-  ISSUED
-  REVOKED
-}
-enum ProjectStatus {
-  DRAFT
-  PUBLISHED
-}
-enum NotificationType {
-  SYSTEM
-  REPLY
-  MENTION
-  ACHIEVEMENT
-  CERTIFICATE
-  ANNOUNCEMENT
-  REMINDER
-  CONTEST
-  PROJECT
-  MODERATION
-}
-
-// ===== Phase 2: quizzes, exercises, reference library. Phase 5: assessments reuse the quiz models =====
-enum QuizKind {
-  QUIZ
-  ASSESSMENT
-}
-enum QuestionType {
-  MULTIPLE_CHOICE
-  TRUE_FALSE
-  FILL_BLANK
-  OUTPUT_PREDICTION
-}
-enum AttemptStatus {
-  IN_PROGRESS
-  SUBMITTED
-  TIMED_OUT
-}
-enum ExerciseType {
-  FILL_CODE
-  FIX_ERROR
-  PREDICT_OUTPUT
-}
-enum ExerciseCheckMode {
-  AUTO
-  SELF_CHECK
-}
-
 model Quiz {
-  id                String         @id @default(cuid())
-  slug              String         @unique
-  title             String
-  description       String
-  topic             String
-  kind              QuizKind       @default(QUIZ)
-  timeLimitSec      Int?
-  passMarkPercent   Int            @default(70)
-  maxAttempts       Int?
-  shuffleQuestions  Boolean        @default(true)
-  published         Boolean        @default(false)
-  ownerId           String?
-  owner             User?          @relation("QuizOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  questions         QuizQuestion[]
-  attempts          QuizAttempt[]
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  title            String
+  description      String
+  topic            String
+  kind             QuizKind       @default(QUIZ)
+  timeLimitSec     Int?
+  passMarkPercent  Int            @default(70)
+  maxAttempts      Int?
+  shuffleQuestions Boolean        @default(true)
+  published        Boolean        @default(false)
+  ownerId          String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  owner            User?          @relation("QuizOwner", fields: [ownerId], references: [id])
+  attempts         QuizAttempt[]
+  questions        QuizQuestion[]
 }
 
 model QuizQuestion {
@@ -439,14 +334,15 @@ model QuizQuestion {
   type        QuestionType
   prompt      String
   codeSnippet String?
-  options     Json?        // MULTIPLE_CHOICE only: string[]
-  answer      Json         // SERVER ONLY. MC: option index. TF: boolean. FILL_BLANK/OUTPUT_PREDICTION: string[] of accepted answers.
-  explanation String       // SERVER ONLY until the attempt is submitted.
+  options     Json?
+  answer      Json
+  explanation String
   section     String?
   skill       String?
   points      Int          @default(1)
   position    Int
   quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
   @@unique([quizId, position])
 }
 
@@ -458,38 +354,39 @@ model QuizAttempt {
   startedAt      DateTime      @default(now())
   expiresAt      DateTime?
   submittedAt    DateTime?
-  questionOrder  Json          // string[] of question ids, fixed when the attempt starts
+  questionOrder  Json
   answers        Json?
-  results        Json?         // graded snapshot, written once at submission
+  results        Json?
   pointsEarned   Int?
   pointsPossible Int?
   scorePercent   Float?
   passed         Boolean?
   tabSwitchCount Int           @default(0)
-  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   quiz           Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, quizId])
 }
 
 model Exercise {
-  id           String            @id @default(cuid())
-  slug         String            @unique
-  title        String
-  type         ExerciseType
-  checkMode    ExerciseCheckMode @default(AUTO)
-  instructions String
-  starterCode  String
-  language     String
-  fields       Json              // string[] of input labels shown to the learner
-  answer       Json?             // SERVER ONLY. string[][]: accepted answers for each field. Null for SELF_CHECK.
-  solution     String            // Revealed only after a correct answer or a self-check reveal.
-  explanation  String
-  lessonId     String?
-  position     Int               @default(0)
-  published    Boolean           @default(false)
-  createdAt    DateTime          @default(now())
-  lesson       Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
-  attempts     ExerciseAttempt[]
+  id            String                 @id @default(cuid())
+  slug          String                 @unique
+  title         String
+  type          ExerciseType
+  checkMode     ExerciseCheckMode      @default(AUTO)
+  instructions  String
+  starterCode   String
+  language      String
+  fields        Json
+  answer        Json?
+  solution      String
+  explanation   String
+  lessonId      String?
+  position      Int                    @default(0)
+  published     Boolean                @default(false)
+  createdAt     DateTime               @default(now())
+  lesson        Lesson?                @relation(fields: [lessonId], references: [id])
+  attempts      ExerciseAttempt[]
   roadmapTopics RoadmapTopicExercise[]
 }
 
@@ -501,108 +398,53 @@ model ExerciseAttempt {
   correct     Boolean?
   selfChecked Boolean  @default(false)
   createdAt   DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, exerciseId])
 }
 
 model DocEntry {
   id             String   @id @default(cuid())
-  technology     String   // html | css | javascript | python | sql | git | http
+  technology     String
   slug           String
   title          String
   definition     String
   syntax         String
   explanation    String
-  parameters     Json     // [{ name, description }]
+  parameters     Json
   returns        String?
-  examples       Json     // [{ title, language, code, explanation? }]
+  examples       Json
   commonMistakes String[] @default([])
-  related        String[] @default([]) // "technology/slug" references
+  related        String[] @default([])
   tags           String[] @default([])
   published      Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+
   @@unique([technology, slug])
   @@index([technology])
 }
 
-
-// ===== Phase 6: community, groups, projects =====
-enum PostKind {
-  QUESTION
-  DISCUSSION
-}
-enum ContentStatus {
-  PUBLISHED
-  HIDDEN
-  REMOVED
-}
-enum ReplyKind {
-  ANSWER
-  COMMENT
-}
-enum VoteTarget {
-  POST
-  REPLY
-}
-enum FollowTarget {
-  USER
-  TAG
-}
-enum ReportReason {
-  SPAM
-  ABUSE
-  OFFTOPIC
-  OTHER
-}
-enum ReportStatus {
-  OPEN
-  ACTIONED
-  DISMISSED
-}
-enum ModAction {
-  HIDE
-  REMOVE
-  WARN
-  RESTORE
-}
-enum GroupVisibility {
-  PUBLIC
-  PRIVATE
-}
-enum GroupRole {
-  OWNER
-  MEMBER
-}
-enum ReviewStatus {
-  SUBMITTED
-  CHANGES_REQUESTED
-  COMPLETED
-}
-enum CertificateKind {
-  COURSE
-  SKILL
-}
-
 model Post {
-  id             String        @id @default(cuid())
-  kind           PostKind
-  title          String
-  body           String
-  status         ContentStatus @default(PUBLISHED)
-  score          Int           @default(0)
-  answerCount    Int           @default(0)
+  id              String        @id @default(cuid())
+  kind            PostKind
+  title           String
+  body            String
+  status          ContentStatus @default(PUBLISHED)
+  score           Int           @default(0)
+  answerCount     Int           @default(0)
   acceptedReplyId String?
-  authorId       String
-  groupId        String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  author         User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  group          StudyGroup?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  replies        Reply[]
-  tags           PostTag[]
-  saves          SavedPost[]
+  authorId        String
+  groupId         String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  author          User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  group           StudyGroup?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  tags            PostTag[]
+  replies         Reply[]
+  saves           SavedPost[]
+
   @@index([status, createdAt])
   @@index([groupId, createdAt])
   @@index([authorId])
@@ -618,10 +460,11 @@ model Reply {
   score     Int           @default(0)
   authorId  String
   createdAt DateTime      @default(now())
-  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent    Reply?        @relation("Thread", fields: [parentId], references: [id], onDelete: Cascade)
   children  Reply[]       @relation("Thread")
-  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+
   @@index([postId, createdAt])
 }
 
@@ -634,8 +477,9 @@ model Tag {
 model PostTag {
   postId String
   tagId  String
-  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
-  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
   @@id([postId, tagId])
   @@index([tagId])
 }
@@ -647,6 +491,7 @@ model Vote {
   targetId   String
   value      Int
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, targetType, targetId])
 }
 
@@ -654,9 +499,10 @@ model Follow {
   id         String       @id @default(cuid())
   followerId String
   targetType FollowTarget
-  targetId   String        // user id or tag id
+  targetId   String
   createdAt  DateTime     @default(now())
   follower   User         @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+
   @@unique([followerId, targetType, targetId])
 }
 
@@ -664,8 +510,9 @@ model SavedPost {
   userId    String
   postId    String
   createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([userId, postId])
 }
 
@@ -682,8 +529,9 @@ model Report {
   note        String?
   createdAt   DateTime     @default(now())
   handledAt   DateTime?
+  handledBy   User?        @relation("ReportHandler", fields: [handledById], references: [id])
   reporter    User         @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
-  handledBy   User?        @relation("ReportHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
   @@unique([reporterId, targetType, targetId])
   @@index([status, createdAt])
 }
@@ -694,8 +542,9 @@ model Warning {
   moderatorId String
   reason      String
   createdAt   DateTime @default(now())
-  user        User     @relation("Warned", fields: [userId], references: [id], onDelete: Cascade)
   moderator   User     @relation("WarnedBy", fields: [moderatorId], references: [id], onDelete: Cascade)
+  user        User     @relation("Warned", fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
@@ -706,70 +555,74 @@ model StudyGroup {
   visibility  GroupVisibility @default(PUBLIC)
   ownerId     String
   createdAt   DateTime        @default(now())
-  owner       User            @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members     GroupMember[]
   posts       Post[]
+  owner       User            @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
 }
 
 model GroupMember {
   groupId  String
   userId   String
-  role     GroupRole @default(MEMBER)
-  joinedAt DateTime  @default(now())
+  role     GroupRole  @default(MEMBER)
+  joinedAt DateTime   @default(now())
   group    StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([groupId, userId])
 }
 
 model Bookmark {
-  id        String @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
   itemType  String
   itemId    String
   createdAt DateTime @default(now())
-  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, itemType, itemId])
 }
+
 model Project {
-  id           String        @id @default(cuid())
-  slug         String        @unique
+  id           String              @id @default(cuid())
+  slug         String              @unique
   title        String
   summary      String
-  requirements String        // Markdown
-  objectives   String[]      @default([])
-  milestones   Json          // [{ title, description }]
-  criteria     Json          // validation criteria: [{ text }]
-  rubric       Json          // [{ name, maxPoints, description }]
-  starterFiles Json          // [{ name, content }] text files only
-  status       ProjectStatus @default(DRAFT)
+  requirements String
+  objectives   String[]            @default([])
+  milestones   Json
+  criteria     Json
+  rubric       Json
+  starterFiles Json
+  status       ProjectStatus       @default(DRAFT)
   createdById  String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  createdBy    User?         @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  createdBy    User?               @relation("ProjectCreator", fields: [createdById], references: [id])
   submissions  ProjectSubmission[]
 }
 
 model ProjectSubmission {
-  id          String       @id @default(cuid())
-  projectId   String
-  userId      String
-  status      ReviewStatus @default(SUBMITTED)
-  notes       String       @default("")
-  fileKey     String       // storage key, never a client-supplied path
-  fileName    String
-  fileSize    Int
-  fileType    String
-  isPublic    Boolean      @default(false)
-  reviewerId  String?
-  feedback    String?
+  id           String       @id @default(cuid())
+  projectId    String
+  userId       String
+  status       ReviewStatus @default(SUBMITTED)
+  notes        String       @default("")
+  fileKey      String
+  fileName     String
+  fileSize     Int
+  fileType     String
+  isPublic     Boolean      @default(false)
+  reviewerId   String?
+  feedback     String?
   rubricScores Json?
-  reviewedAt  DateTime?
-  completedAt DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user        User         @relation("SubmissionAuthor", fields: [userId], references: [id], onDelete: Cascade)
-  reviewer    User?        @relation("SubmissionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reviewer     User?        @relation("SubmissionReviewer", fields: [reviewerId], references: [id])
+  user         User         @relation("SubmissionAuthor", fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([projectId, userId])
   @@index([status, createdAt])
 }
@@ -787,40 +640,35 @@ model Certificate {
   revokedAt     DateTime?
   userId        String
   user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, courseId])
 }
 
-// ===== Phase 3: playground =====
 model PlaygroundProject {
   id        String   @id @default(cuid())
   userId    String
   title     String
-  language  String   // javascript | python | sql | web
-  files     Json     // [{ name, content }]
+  language  String
+  files     Json
   stdin     String   @default("")
-  shareId   String?  @unique // random token. Null means private. Anyone with the link can read a shared project.
+  shareId   String?  @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, updatedAt])
 }
 
-// ===== Phase 5: contests =====
-enum ContestMode {
-  LIVE
-  VIRTUAL
-}
-
 model Contest {
-  id             String   @id @default(cuid())
-  slug           String   @unique
+  id             String                @id @default(cuid())
+  slug           String                @unique
   title          String
   description    String
   startsAt       DateTime
   endsAt         DateTime
-  penaltyMinutes Int      @default(20)
-  published      Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  penaltyMinutes Int                   @default(20)
+  published      Boolean               @default(false)
+  createdAt      DateTime              @default(now())
   problems       ContestProblem[]
   registrations  ContestRegistration[]
   submissions    Submission[]
@@ -830,10 +678,11 @@ model ContestProblem {
   id        String  @id @default(cuid())
   contestId String
   problemId String
-  label     String  // "A", "B", ...
+  label     String
   position  Int
   contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
   problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@unique([contestId, problemId])
   @@unique([contestId, label])
 }
@@ -843,13 +692,13 @@ model ContestRegistration {
   contestId String
   userId    String
   mode      ContestMode @default(LIVE)
-  startedAt DateTime?   // set for VIRTUAL: the participant's own start time
+  startedAt DateTime?
   createdAt DateTime    @default(now())
   contest   Contest     @relation(fields: [contestId], references: [id], onDelete: Cascade)
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([contestId, userId, mode])
 }
-
 
 model Notification {
   id        String           @id @default(cuid())
@@ -861,10 +710,10 @@ model Notification {
   createdAt DateTime         @default(now())
   userId    String
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, readAt, createdAt])
 }
 
-// ===== Phase 7: gamification, audit, settings =====
 model XpEvent {
   id        String   @id @default(cuid())
   userId    String
@@ -873,14 +722,16 @@ model XpEvent {
   points    Int
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, kind, refId])
   @@index([userId, createdAt])
 }
 
 model ActivityDay {
   userId String
-  day    String // YYYY-MM-DD in UTC
+  day    String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([userId, day])
 }
 
@@ -889,6 +740,7 @@ model UserBadge {
   code      String
   awardedAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([userId, code])
 }
 
@@ -901,7 +753,8 @@ model AuditLog {
   summary    String
   meta       Json?
   createdAt  DateTime @default(now())
-  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id])
+
   @@index([createdAt])
   @@index([actorId])
 }
@@ -913,8 +766,6 @@ model PlatformSetting {
   updatedById String?
 }
 
-
-// Link between a Learn student and the CFRSI portal registration that admitted them. The portal is the authority on admission.
 model PortalLink {
   id              String   @id @default(cuid())
   userId          String   @unique
@@ -931,15 +782,13 @@ model PortalLink {
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// One-time use of portal hand-off tokens (replay protection). Rows are deleted after they expire.
 model SsoReplay {
   jti       String   @id
   expiresAt DateTime
+
   @@index([expiresAt])
 }
 
-// Progress through the built-in interactive lessons (src/content/dsa, ...), which are not rows in the Lesson table.
-// One row per (user, lesson). Saved lessons use Bookmark (itemType BUILTIN); XP and streaks use XpEvent and ActivityDay.
 model ContentProgress {
   id            String    @id @default(cuid())
   userId        String
@@ -952,6 +801,214 @@ model ContentProgress {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, lessonSlug])
   @@index([userId, lastVisitedAt])
+}
+
+enum UserRole {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+  SUPER_ADMIN
+  MODERATOR
+  CONTENT_MANAGER
+}
+
+enum ProfileVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SubmissionStatus {
+  PENDING
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  INTERNAL_ERROR
+}
+
+enum EnrollmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DocumentKind {
+  SYLLABUS
+  NOTES
+  ASSIGNMENT
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum AiReviewStatus {
+  NOT_RUN
+  COMPLETED
+  UNAVAILABLE
+}
+
+enum ProblemCategory {
+  FOUNDATIONS
+  ARRAYS
+  STRINGS
+  SEARCHING_SORTING
+  LINKED_LISTS
+  STACKS_QUEUES
+  HASHING
+  TREES
+  HEAPS
+  GRAPHS
+  DYNAMIC_PROGRAMMING
+  ADVANCED
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum NotificationType {
+  SYSTEM
+  REPLY
+  MENTION
+  ACHIEVEMENT
+  CERTIFICATE
+  ANNOUNCEMENT
+  REMINDER
+  CONTEST
+  PROJECT
+  MODERATION
+}
+
+enum QuizKind {
+  QUIZ
+  ASSESSMENT
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  FILL_BLANK
+  OUTPUT_PREDICTION
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  TIMED_OUT
+}
+
+enum ExerciseType {
+  FILL_CODE
+  FIX_ERROR
+  PREDICT_OUTPUT
+}
+
+enum ExerciseCheckMode {
+  AUTO
+  SELF_CHECK
+}
+
+enum PostKind {
+  QUESTION
+  DISCUSSION
+}
+
+enum ContentStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum ReplyKind {
+  ANSWER
+  COMMENT
+}
+
+enum VoteTarget {
+  POST
+  REPLY
+}
+
+enum FollowTarget {
+  USER
+  TAG
+}
+
+enum ReportReason {
+  SPAM
+  ABUSE
+  OFFTOPIC
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+enum ModAction {
+  HIDE
+  REMOVE
+  WARN
+  RESTORE
+}
+
+enum GroupVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum GroupRole {
+  OWNER
+  MEMBER
+}
+
+enum ReviewStatus {
+  SUBMITTED
+  CHANGES_REQUESTED
+  COMPLETED
+}
+
+enum CertificateKind {
+  COURSE
+  SKILL
+}
+
+enum ContestMode {
+  LIVE
+  VIRTUAL
 }
