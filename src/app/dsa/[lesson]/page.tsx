@@ -50,11 +50,19 @@ export default async function LessonPage({
   const i = ALGORITHM_LESSONS.findIndex((l) => l.slug === lesson.slug);
   const prev = ALGORITHM_LESSONS[i - 1],
     next = ALGORITHM_LESSONS[i + 1];
+  const navGroups = ALGORITHM_GROUPS.map((g) => ({
+    group: g.group,
+    lessons: g.lessons.map((l) => ({
+      slug: l.slug,
+      title: l.title,
+      summary: l.summary,
+    })),
+  }));
   const c = lesson.complexity;
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <LessonNav
-        groups={ALGORITHM_GROUPS}
+        groups={navGroups}
         base="/dsa"
         backHref="/dsa"
         backLabel="DSA roadmap"
